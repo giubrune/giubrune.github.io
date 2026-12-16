@@ -24,6 +24,7 @@ import {
   formatLanduse,
   getStakeholderActionZone,
   leachingColor,
+  leachingShiftColor,
   pathwayDisplayName,
   washoffColor,
 } from './colorScales';
@@ -40,9 +41,20 @@ interface ExplorerStrings {
   scenarioLabel: string;
   indicatorLabel: string;
   layerLabel: string;
+  managementLabel: string;
   co2Button: string;
   co2Desc: string;
+  irrButton: string;
+  irrDesc: string;
   vulnDesc: string;
+  leachingShiftLabel: string;
+  leachingShiftShort: string;
+  outsideIrrFootprint: string;
+  irrFootprintSub: string;
+  flippedNote: (from: string, to: string) => string;
+  rainfedVsIrrSub: (rf: string, ir: string) => string;
+  legendLeachingShift: string;
+  legendLeachingShiftNone: string;
   subcatchment: string;
   climateVars: Record<ClimateVarKey, string>;
   scenarios: Record<string, { label: string; desc: string }>;
@@ -104,11 +116,23 @@ const STRINGS: Record<TwinLocale, ExplorerStrings> = {
     scenarioLabel: 'Scenario:',
     indicatorLabel: 'Indicator:',
     layerLabel: 'Map layer:',
+    managementLabel: 'Management:',
     co2Button: 'Plant CO₂ Water-Saving Effect',
     co2Desc:
       'Shows how much plant water-saving under higher atmospheric CO₂ softens severe warming losses (in percentage points).',
+    irrButton: 'Include Sibari Plain Irrigation (Sprinkler / Drip)',
+    irrDesc:
+      'Pressurized irrigation (~326 mm/yr, May–Sep, eff = 0.85, zero tailwater runoff) applied to the 166 km² flat Sibari Plain agricultural footprint (102 sub-catchments).',
     vulnDesc:
       'Shows intrinsic natural vulnerability of each sub-catchment under a standardized reference load (not live measured chemical concentrations).',
+    leachingShiftLabel: 'Mobile Leaching Shift vs. Rainfed',
+    leachingShiftShort: 'Leaching vs. rainfed',
+    outsideIrrFootprint: 'Outside Sibari irrigated footprint (0%)',
+    irrFootprintSub: 'Sibari Plain pressurized irrigation footprint (~326 mm/yr)',
+    flippedNote: (from, to) => `Risk class shifted: ${from} → ${to}`,
+    rainfedVsIrrSub: (rf, ir) => `Rainfed ${rf} → Irrigated ${ir} g/ha/yr`,
+    legendLeachingShift: 'Mobile Leaching Shift under Sibari Pressurized Irrigation (% vs. Rainfed)',
+    legendLeachingShiftNone: '0% (non-irrigated)',
     subcatchment: 'Sub-catchment',
     climateVars: {
       water_yld: 'Total Water Availability',
@@ -141,6 +165,7 @@ const STRINGS: Record<TwinLocale, ExplorerStrings> = {
     vulnLayers: {
       pathway: 'Dominant Risk Pathway',
       leaching: 'Groundwater Leaching Risk (Mobile Compounds, e.g. Nitrates)',
+      leaching_shift: 'Leaching Shift (% vs. Rainfed)',
       washoff: 'Surface Wash-Off Risk (Soil-Bound Compounds, e.g. Copper & Sediment)',
       agreement: 'Model Agreement',
     },
@@ -257,11 +282,23 @@ const STRINGS: Record<TwinLocale, ExplorerStrings> = {
     scenarioLabel: 'Scenario:',
     indicatorLabel: 'Indicatore:',
     layerLabel: 'Livello mappa:',
+    managementLabel: 'Gestione:',
     co2Button: 'Effetto Risparmio Idrico della CO₂',
     co2Desc:
       'Mostra in che misura la chiusura stomatica delle piante con CO₂ più elevata attenua le perdite idriche dello scenario severo (in punti percentuali).',
+    irrButton: 'Includi Irrigazione Piana di Sibari (Aspersione / Goccia)',
+    irrDesc:
+      'Irrigazione in pressione (~326 mm/anno, Mag–Set, eff = 0,85, nessun deflusso di coda) applicata ai 166 km² agricoli della Piana di Sibari (102 sottobacini).',
     vulnDesc:
       'Indica la vulnerabilità naturale intrinseca di ciascun sottobacino a parità di carico unitario di riferimento (non misure chimiche in tempo reale).',
+    leachingShiftLabel: 'Variazione Lisciviazione vs. Non Irriguo',
+    leachingShiftShort: 'Lisciviazione vs. non irriguo',
+    outsideIrrFootprint: 'Fuori dal perimetro irriguo di Sibari (0%)',
+    irrFootprintSub: 'Perimetro irriguo in pressione Piana di Sibari (~326 mm/anno)',
+    flippedNote: (from, to) => `Classe di rischio variata: ${from} → ${to}`,
+    rainfedVsIrrSub: (rf, ir) => `Non irriguo ${rf} → Irriguo ${ir} g/ha/anno`,
+    legendLeachingShift: 'Variazione Lisciviazione con Irrigazione in Pressione a Sibari (% vs. Non Irriguo)',
+    legendLeachingShiftNone: '0% (non irriguo)',
     subcatchment: 'Sottobacino',
     climateVars: {
       water_yld: 'Disponibilità Idrica Totale',
@@ -294,6 +331,7 @@ const STRINGS: Record<TwinLocale, ExplorerStrings> = {
     vulnLayers: {
       pathway: 'Percorso di Rischio Dominante',
       leaching: 'Rischio Lisciviazione in Falda (es. Nitrati)',
+      leaching_shift: 'Variazione Lisciviazione (% vs. Non Irriguo)',
       washoff: 'Rischio Ruscellamento Superficiale (es. Rame e Sedimenti)',
       agreement: 'Accordo tra i Modelli',
     },
@@ -412,12 +450,14 @@ export class CratiTwinExplorer {
   private co2CompareMode = false;
   private climateVar: ClimateVarKey = 'water_yld';
   private vulnLayer: VulnerabilityLayer = 'pathway';
+  private irrEnabled = false;
   private selectedLsuId: number | null = null;
 
   private manifest!: CratiManifest;
   private climateIndex!: ClimateIndex;
   private climateCache = new Map<string, ClimateScenarioData>();
   private vulnData!: VulnerabilityData;
+  private vulnIrrData: VulnerabilityData | null = null;
   private lsusGeo!: GeoJSON.FeatureCollection<GeoJSON.Geometry, LsuFeatureProps>;
   private channelsGeo!: GeoJSON.FeatureCollection;
   private gaugesGeo!: GeoJSON.FeatureCollection<GeoJSON.Point, GaugeFeatureProps>;
@@ -449,6 +489,26 @@ export class CratiTwinExplorer {
     const data = await this.fetchJson<ClimateScenarioData>(`climate/${sid}.json`);
     this.climateCache.set(sid, data);
     return data;
+  }
+
+  private async ensureIrrigatedVuln(): Promise<VulnerabilityData> {
+    if (this.vulnIrrData) return this.vulnIrrData;
+    const data = await this.fetchJson<VulnerabilityData>('vulnerability/unit_load_irrigated.json');
+    this.vulnIrrData = data;
+    return data;
+  }
+
+  private get activeVuln(): VulnerabilityData {
+    return this.irrEnabled && this.vulnIrrData ? this.vulnIrrData : this.vulnData;
+  }
+
+  private getLeachingShiftPct(lsuId: number): number | null {
+    if (!this.irrEnabled || !this.vulnIrrData) return null;
+    const key = String(lsuId);
+    const rf = this.vulnData.lsus[key]?.leaching_g_ha.median ?? 0;
+    const ir = this.vulnIrrData.lsus[key]?.leaching_g_ha.median ?? 0;
+    if (rf <= 0 || Math.abs(ir - rf) <= 1e-6) return null;
+    return ((ir - rf) / rf) * 100;
   }
 
   private async boot(): Promise<void> {
@@ -735,19 +795,30 @@ export class CratiTwinExplorer {
         });
       });
     } else {
-      const layerBtns = (Object.keys(this.s.vulnLayers) as VulnerabilityLayer[])
+      const visibleLayers: VulnerabilityLayer[] = this.irrEnabled
+        ? ['pathway', 'leaching', 'leaching_shift', 'washoff', 'agreement']
+        : ['pathway', 'leaching', 'washoff', 'agreement'];
+      const layerBtns = visibleLayers
         .map(
           (k) =>
             `<button type="button" class="ct-pill" data-vlayer="${k}" aria-pressed="${this.vulnLayer === k}">${escapeHtml(this.s.vulnLayers[k])}</button>`,
         )
         .join('');
 
+      const activeDesc = this.irrEnabled ? this.s.irrDesc : this.s.vulnDesc;
+
       slot.innerHTML = `
         <div class="ct-control-row">
           <span class="ct-control-label">${escapeHtml(this.s.layerLabel)}</span>
           ${layerBtns}
         </div>
-        <p class="ct-scenario-desc">${escapeHtml(this.s.vulnDesc)}</p>
+        <div class="ct-control-row">
+          <span class="ct-control-label">${escapeHtml(this.s.managementLabel)}</span>
+          <button type="button" class="ct-pill ct-pill-irr" data-irr-toggle="true" aria-pressed="${this.irrEnabled}">
+            ${escapeHtml(this.s.irrButton)}
+          </button>
+        </div>
+        <p class="ct-scenario-desc">${escapeHtml(activeDesc)}</p>
       `;
 
       slot.querySelectorAll<HTMLButtonElement>('[data-vlayer]').forEach((btn) => {
@@ -759,6 +830,21 @@ export class CratiTwinExplorer {
           this.renderLegend();
           this.renderDrawer();
         });
+      });
+
+      slot.querySelector<HTMLButtonElement>('[data-irr-toggle]')?.addEventListener('click', async () => {
+        const next = !this.irrEnabled;
+        if (next) {
+          await this.ensureIrrigatedVuln();
+        } else if (this.vulnLayer === 'leaching_shift') {
+          this.vulnLayer = 'pathway';
+        }
+        this.irrEnabled = next;
+        this.renderControls();
+        this.renderKpis();
+        this.updateMapStyles();
+        this.renderLegend();
+        this.renderDrawer();
       });
     }
   }
@@ -795,7 +881,7 @@ export class CratiTwinExplorer {
         fillColor = climateDeltaColor(val, lim);
       }
     } else {
-      const v = this.vulnData.lsus[String(id)];
+      const v = this.activeVuln.lsus[String(id)];
       if (v) {
         if (this.vulnLayer === 'pathway') {
           fillColor =
@@ -804,6 +890,8 @@ export class CratiTwinExplorer {
               : PATHWAY_COLORS[v.dominant_pathway];
         } else if (this.vulnLayer === 'leaching') {
           fillColor = leachingColor(v.leaching_g_ha.median);
+        } else if (this.vulnLayer === 'leaching_shift') {
+          fillColor = leachingShiftColor(this.getLeachingShiftPct(id));
         } else if (this.vulnLayer === 'washoff') {
           fillColor = washoffColor(v.washoff_g_ha.median);
         } else {
@@ -842,13 +930,24 @@ export class CratiTwinExplorer {
       }
       return `${title}: ${escapeHtml(this.s.climateVars[this.climateVar])} <strong>${val >= 0 ? '+' : ''}${val.toFixed(1)}%</strong>`;
     }
-    const v = this.vulnData.lsus[String(id)];
+    const v = this.activeVuln.lsus[String(id)];
     if (!v) return title;
+    const shift = this.getLeachingShiftPct(id);
+    if (this.vulnLayer === 'leaching_shift' && this.irrEnabled) {
+      if (shift === null) {
+        return `${title}: ${escapeHtml(this.s.outsideIrrFootprint)}`;
+      }
+      return `${title}: ${escapeHtml(this.s.leachingShiftShort)} <strong>+${shift.toFixed(1)}%</strong>`;
+    }
+    const shiftSuffix =
+      shift !== null
+        ? ` · ${escapeHtml(this.s.leachingShiftShort)}: <strong>+${shift.toFixed(1)}%</strong>`
+        : '';
     if (this.perspective === 'stakeholder') {
       const az = getStakeholderActionZone(v.dominant_pathway, this.locale);
-      return `${title}: ${escapeHtml(az.shortLabel)} — ${escapeHtml(this.s.confidence(v.pathway_agreement))}`;
+      return `${title}: ${escapeHtml(az.shortLabel)} — ${escapeHtml(this.s.confidence(v.pathway_agreement))}${shiftSuffix}`;
     }
-    return `${title}: ${escapeHtml(pathwayDisplayName(v.dominant_pathway, this.locale))} (${v.leaching_g_ha.median.toFixed(1)} | ${v.washoff_g_ha.median.toFixed(2)} g/ha/yr)`;
+    return `${title}: ${escapeHtml(pathwayDisplayName(v.dominant_pathway, this.locale))} (${v.leaching_g_ha.median.toFixed(1)} | ${v.washoff_g_ha.median.toFixed(2)} g/ha/yr)${shiftSuffix}`;
   }
 
   private renderKpis(): void {
@@ -896,24 +995,25 @@ export class CratiTwinExplorer {
         `;
       }
     } else {
-      const bs = this.vulnData.basin_summary_g_ha_yr;
-      const ag = this.vulnData.pathway_agreement_counts;
+      const av = this.activeVuln;
+      const bs = av.basin_summary_g_ha_yr;
+      const ag = av.pathway_agreement_counts;
       const highAgree = (ag['5'] ?? 0) + (ag['4'] ?? 0);
-      const pc = this.vulnData.pathway_counts;
+      const pc = av.pathway_counts;
       if (this.perspective === 'stakeholder') {
         const k = this.s.kpiVulnStake;
         slot.innerHTML = `
           ${kpiCard(k[0], `${pc['Dual-Risk']} / 278`, k[1])}
           ${kpiCard(k[2], `${pc['Leaching-Dominated']} / 278`, k[3])}
           ${kpiCard(k[4], `${pc['Wash-Off-Dominated']} / 278`, k[5])}
-          ${kpiCard(k[6], `${highAgree} / 278 (${((100 * highAgree) / 278).toFixed(0)}%)`, k[7])}
+          ${kpiCard(k[6], `${highAgree} / 278 (${((100 * highAgree) / 278).toFixed(0)}%)`, `${k[7]} · ${getStakeholderActionZone('Low-Export', this.locale).shortLabel}: ${pc['Low-Export']}`)}
         `;
       } else {
         const k = this.s.kpiVulnSci;
         slot.innerHTML = `
           ${kpiCard(k[0], `${bs.mob_subsurf.median.toFixed(1)} g/ha/yr`, `${this.s.rangeLabel} [${bs.mob_subsurf.min.toFixed(1)}, ${bs.mob_subsurf.max.toFixed(1)}]`)}
           ${kpiCard(k[1], `${bs.sorb_washoff_total.median.toFixed(2)} g/ha/yr`, `${k[2]} ${bs.sorb_surq.median.toFixed(2)} + ${k[3]} ${bs.sorb_sed_posthoc.median.toFixed(2)}`)}
-          ${kpiCard(k[4], `${this.vulnData.thresholds_g_ha_yr.leaching_median.toFixed(1)} / ${this.vulnData.thresholds_g_ha_yr.washoff_median.toFixed(2)}`, k[5])}
+          ${kpiCard(k[4], `${av.thresholds_g_ha_yr.leaching_median.toFixed(1)} / ${av.thresholds_g_ha_yr.washoff_median.toFixed(2)}`, k[5])}
           ${kpiCard(k[6], `${highAgree} / 278 ≥ 4/5`, `5/5: ${ag['5'] ?? 0} / 278`)}
         `;
       }
@@ -950,6 +1050,9 @@ export class CratiTwinExplorer {
         <div class="ct-legend-ticks"><span>−${lim}%</span><span>−${Math.round(lim / 2)}%</span><span>0%</span><span>+${Math.round(lim / 2)}%</span><span>+${lim}%</span></div>
       `;
     } else {
+      const irrNoteHtml = this.irrEnabled
+        ? `<div class="ct-irr-note">${escapeHtml(this.s.irrDesc)}</div>`
+        : '';
       if (this.vulnLayer === 'pathway') {
         const classes: PathwayClass[] = [
           'Dual-Risk',
@@ -970,18 +1073,28 @@ export class CratiTwinExplorer {
               })
               .join('')}
           </div>
+          ${irrNoteHtml}
         `;
       } else if (this.vulnLayer === 'leaching') {
         slot.innerHTML = `
           <div class="ct-legend-title">${escapeHtml(this.s.legendLeaching)}</div>
           <div class="ct-legend-bar" style="background:linear-gradient(90deg, rgb(255,255,217), rgb(199,233,180), rgb(65,182,196), rgb(34,94,168), rgb(8,29,88));"></div>
           <div class="ct-legend-ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>≥ 95 g/ha/yr</span></div>
+          ${irrNoteHtml}
+        `;
+      } else if (this.vulnLayer === 'leaching_shift') {
+        slot.innerHTML = `
+          <div class="ct-legend-title">${escapeHtml(this.s.legendLeachingShift)}</div>
+          <div class="ct-legend-bar" style="background:linear-gradient(90deg, #e7e4dc 0%, rgb(224,243,248) 8%, rgb(116,173,209) 30%, rgb(43,106,140) 55%, rgb(69,60,140) 78%, rgb(63,0,125) 100%);"></div>
+          <div class="ct-legend-ticks"><span>${escapeHtml(this.s.legendLeachingShiftNone)}</span><span>+75%</span><span>+150%</span><span>+225%</span><span>≥ +300%</span></div>
+          ${irrNoteHtml}
         `;
       } else if (this.vulnLayer === 'washoff') {
         slot.innerHTML = `
           <div class="ct-legend-title">${escapeHtml(this.s.legendWashoff)}</div>
           <div class="ct-legend-bar" style="background:linear-gradient(90deg, rgb(255,255,204), rgb(254,217,118), rgb(253,141,60), rgb(227,26,28), rgb(128,0,38));"></div>
           <div class="ct-legend-ticks"><span>0</span><span>5</span><span>11</span><span>17</span><span>≥ 22 g/ha/yr</span></div>
+          ${irrNoteHtml}
         `;
       } else {
         slot.innerHTML = `
@@ -994,6 +1107,7 @@ export class CratiTwinExplorer {
               )
               .join('')}
           </div>
+          ${irrNoteHtml}
         `;
       }
     }
@@ -1090,15 +1204,37 @@ export class CratiTwinExplorer {
         slot.innerHTML = `${headerHtml}<ul class="ct-metric-list">${rows}</ul>`;
       }
     } else {
-      const v = this.vulnData.lsus[key];
+      const v = this.activeVuln.lsus[key];
+      const vRainfed = this.vulnData.lsus[key];
       if (!v) return;
       const az = getStakeholderActionZone(v.dominant_pathway, this.locale);
       const badgeClass = v.dominant_pathway === 'Low-Export' ? 'ct-badge ct-badge-light' : 'ct-badge';
+      const shift = this.getLeachingShiftPct(props.lsu_id);
+      const flipped =
+        this.irrEnabled && vRainfed && vRainfed.dominant_pathway !== v.dominant_pathway;
 
       if (this.perspective === 'stakeholder') {
+        const shiftHtml =
+          shift !== null
+            ? `<div class="ct-shift-callout">
+                <span>${escapeHtml(this.s.leachingShiftLabel)}<span class="ct-metric-sub">${
+                  flipped
+                    ? escapeHtml(
+                        this.s.flippedNote(
+                          getStakeholderActionZone(vRainfed.dominant_pathway, this.locale).shortLabel,
+                          az.shortLabel,
+                        ),
+                      )
+                    : escapeHtml(this.s.irrFootprintSub)
+                }</span></span>
+                <strong>+${shift.toFixed(1)}%</strong>
+              </div>`
+            : '';
+
         slot.innerHTML = `
           ${headerHtml}
           <span class="${badgeClass}" style="background:${az.color}">${escapeHtml(az.zone)}</span>
+          ${shiftHtml}
           <p style="font-family:var(--font-body);font-size:0.9rem;margin:0 0 var(--space-xs);">${escapeHtml(az.summary)}</p>
           <div class="ct-bmp-card">
             <h4>${escapeHtml(this.s.bmpTitle)}</h4>
@@ -1109,10 +1245,24 @@ export class CratiTwinExplorer {
           </div>
         `;
       } else {
+        const shiftRowHtml =
+          shift !== null && vRainfed
+            ? `<li class="ct-metric-row">
+                <span>${escapeHtml(this.s.leachingShiftLabel)}<span class="ct-metric-sub">${escapeHtml(
+                  this.s.rainfedVsIrrSub(
+                    vRainfed.leaching_g_ha.median.toFixed(2),
+                    v.leaching_g_ha.median.toFixed(2),
+                  ),
+                )}</span></span>
+                <strong>+${shift.toFixed(1)}%</strong>
+              </li>`
+            : '';
+
         slot.innerHTML = `
           ${headerHtml}
           <span class="${badgeClass}" style="background:${PATHWAY_COLORS[v.dominant_pathway]}">${escapeHtml(pathwayDisplayName(v.dominant_pathway, this.locale))} · ${escapeHtml(this.s.confidence(v.pathway_agreement))}</span>
           <ul class="ct-metric-list">
+            ${shiftRowHtml}
             <li class="ct-metric-row">
               <span>${escapeHtml(this.s.leachingMobile)}<span class="ct-metric-sub">${escapeHtml(this.s.rangeLabel)} [${v.leaching_g_ha.min.toFixed(2)}, ${v.leaching_g_ha.max.toFixed(2)}]</span></span>
               <strong>${v.leaching_g_ha.median.toFixed(2)} g/ha/yr</strong>

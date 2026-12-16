@@ -149,6 +149,28 @@ export interface LsuVulnerability {
   applied_area_frac: number;
 }
 
+export interface IrrigationScenarioMeta {
+  enabled: boolean;
+  system_type: string;
+  system_label: string;
+  mask_rule: string;
+  irrigated_area_km2: number;
+  irrigated_area_pct_basin: number;
+  irrigated_hrus: number;
+  irrigated_lsus: number;
+  config: {
+    sw_fc_frac: number;
+    amt_mm: number;
+    max_apps: number;
+    eff_frac: number;
+    surq_frac: number;
+    jday_start: number;
+    jday_end: number;
+  };
+  mean_applied_irr_mm_yr_median: number;
+  mean_applied_irr_mm_yr_range: [number, number];
+}
+
 export interface VulnerabilityData {
   framing: {
     unit_load_tracer: boolean;
@@ -159,6 +181,7 @@ export interface VulnerabilityData {
     nostress: number;
     posthoc_particulate_method: string;
     disclaimer: string;
+    irrigation_scenario?: IrrigationScenarioMeta;
   };
   thresholds_g_ha_yr: {
     leaching_median: number;
@@ -198,4 +221,9 @@ export interface GaugeFeatureProps {
 
 export type PerspectiveMode = 'scientific' | 'stakeholder';
 export type ExplorerTab = 'climate' | 'vulnerability';
-export type VulnerabilityLayer = 'pathway' | 'leaching' | 'washoff' | 'agreement';
+export type VulnerabilityLayer =
+  | 'pathway'
+  | 'leaching'
+  | 'leaching_shift'
+  | 'washoff'
+  | 'agreement';

@@ -156,6 +156,40 @@ html.dark {
   color: var(--color-bg);
 }
 
+.ct-pill-irr[aria-pressed='true'] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.ct-irr-note {
+  margin-top: 0.45rem;
+  padding-top: 0.4rem;
+  border-top: var(--rule);
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.ct-shift-callout {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-s);
+  padding: 0.5rem 0.65rem;
+  margin-bottom: var(--space-xs);
+  background: var(--color-bg);
+  border: var(--rule);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius);
+  font-size: 0.86rem;
+}
+
+.ct-shift-callout strong {
+  color: var(--color-accent-strong);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .ct-scenario-desc {
   margin: 0;
   max-width: none;

@@ -95,6 +95,22 @@ export function leachingColor(gha: number): string {
   );
 }
 
+/** Sequential palette for pressurized-irrigation leaching shift (% vs. rainfed, 0 to +300%). */
+export function leachingShiftColor(pct: number | null): string {
+  if (pct === null || pct <= 0.05) return '#e7e4dc';
+  const t = Math.max(0, Math.min(1, pct / 300));
+  return interpStops(
+    [
+      [224, 243, 248],
+      [116, 173, 209],
+      [43, 106, 140],
+      [69, 60, 140],
+      [63, 0, 125],
+    ],
+    t,
+  );
+}
+
 /** Sequential YlOrRd for sorbed surface wash-off (0 to 22 g/ha/yr). */
 export function washoffColor(gha: number): string {
   const t = Math.max(0, Math.min(1, gha / 22));
