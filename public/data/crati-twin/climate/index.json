@@ -1,0 +1,64 @@
+{
+  "scenarios": [
+    {
+      "scenario_id": "moderate_ssp245",
+      "label": "Moderate Warming (SSP2-4.5)",
+      "short_label": "SSP2-4.5 (+2\u00b0C, \u221210% P, 550 ppm)",
+      "description": "Uniform +2.0 \u00b0C warming, \u221210% daily precipitation, atmospheric CO\u2082 = 550 ppm.",
+      "co2_ppm": 550.0,
+      "dt_c": 2.0,
+      "basin_water_yld_delta_pct_median": -20.95,
+      "basin_perc_delta_pct_median": -18.83,
+      "basin_jja_sw_delta_pct_median": -14.36,
+      "file": "climate/moderate_ssp245.json"
+    },
+    {
+      "scenario_id": "severe_ssp585",
+      "label": "Severe Warming (SSP5-8.5)",
+      "short_label": "SSP5-8.5 (+4\u00b0C, \u221220% P, 850 ppm)",
+      "description": "Uniform +4.0 \u00b0C warming, \u221220% daily precipitation, atmospheric CO\u2082 = 850 ppm.",
+      "co2_ppm": 850.0,
+      "dt_c": 4.0,
+      "basin_water_yld_delta_pct_median": -36.88,
+      "basin_perc_delta_pct_median": -32.61,
+      "basin_jja_sw_delta_pct_median": -14.41,
+      "file": "climate/severe_ssp585.json"
+    },
+    {
+      "scenario_id": "severe_no_co2",
+      "label": "Severe Warming (Fixed CO\u2082)",
+      "short_label": "Severe No-CO\u2082 (+4\u00b0C, \u221220% P, 400 ppm)",
+      "description": "Same climate forcing as SSP5-8.5 (+4.0 \u00b0C, \u221220% P) with atmospheric CO\u2082 held at 400 ppm to isolate stomatal CO\u2082 effect.",
+      "co2_ppm": 400.0,
+      "dt_c": 4.0,
+      "basin_water_yld_delta_pct_median": -44.86,
+      "basin_perc_delta_pct_median": -42.34,
+      "basin_jja_sw_delta_pct_median": -33.76,
+      "file": "climate/severe_no_co2.json"
+    },
+    {
+      "scenario_id": "med_seasonal",
+      "label": "Mediterranean Seasonal Shift",
+      "short_label": "Med. Seasonal (+2.5\u00b0C, +10% DJF / \u221225% JJA)",
+      "description": "+2.5 \u00b0C warming with wetter winters (+10% DJF) and drier summers (\u221225% JJA), CO\u2082 = 550 ppm.",
+      "co2_ppm": 550.0,
+      "dt_c": 2.5,
+      "basin_water_yld_delta_pct_median": 2.06,
+      "basin_perc_delta_pct_median": -0.51,
+      "basin_jja_sw_delta_pct_median": -13.04,
+      "file": "climate/med_seasonal.json"
+    },
+    {
+      "scenario_id": "compound_drought",
+      "label": "Compound Drought Stress",
+      "short_label": "Compound Drought (+3\u00b0C, \u221230% P, 650 ppm)",
+      "description": "Extreme precipitation deficit (\u221230% all days) with +3.0 \u00b0C warming and CO\u2082 = 650 ppm.",
+      "co2_ppm": 650.0,
+      "dt_c": 3.0,
+      "basin_water_yld_delta_pct_median": -55.3,
+      "basin_perc_delta_pct_median": -52.0,
+      "basin_jja_sw_delta_pct_median": -30.4,
+      "file": "climate/compound_drought.json"
+    }
+  ]
+}

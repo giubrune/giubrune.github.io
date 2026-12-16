@@ -1,0 +1,230 @@
+---
+// Crati River Basin Digital Twin — communicative public explorer built on PageLayout + Tailwind.
+import PageLayout from "@layouts/PageLayout.astro"
+import Container from "@components/Container.astro"
+
+const title = "Crati River Basin Digital Twin"
+const description =
+  "Interactive hydrological Digital Twin of the Crati River Basin (Calabria, Italy, 2,394 km²): explore future water availability and agricultural pollution risks across 278 sub-catchments."
+---
+
+<PageLayout title={title} description={description} image="/data/crati-twin/crati-twin-infographic.jpg">
+  <section class="pt-28 sm:pt-32 pb-8 border-b border-stone-200 dark:border-stone-800 bg-gradient-to-b from-accent-50/60 to-transparent dark:from-accent-900/20">
+    <Container size="wide">
+      <p class="eyebrow">Interactive Watershed Explorer · Calabria, Italy</p>
+      <h1 class="page-heading mt-2">{title}</h1>
+      <p class="mt-3 text-base sm:text-lg text-stone-600 dark:text-stone-400 max-w-none">
+        2,394 km² · 278 sub-catchments · Climate water-supply stress and agricultural pollution pathways
+      </p>
+    </Container>
+  </section>
+
+  <Container size="wide">
+    <!-- 1. Full-Ratio Hero Infographic (never cropped) + Expanding Executive Summary -->
+    <section class="mt-8" aria-label="Executive infographic">
+      <div class="rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/60 overflow-hidden">
+        <a
+          href="/data/crati-twin/crati-twin-infographic.jpg"
+          target="_blank"
+          rel="noopener"
+          class="block bg-stone-50 dark:bg-stone-950"
+          title="Open full-resolution infographic in a new tab"
+        >
+          <img
+            src="/data/crati-twin/crati-twin-infographic.jpg"
+            alt="Executive infographic of the Crati River Basin Digital Twin summarizing climate water-supply stress and agricultural pollution pathways"
+            class="block w-full h-auto"
+            loading="eager"
+          />
+        </a>
+        <div class="p-4 sm:p-5 border-t border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-900/80 space-y-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <p class="text-sm text-stone-600 dark:text-stone-400 max-w-none">
+              Interactive watershed scenarios built from 5 independent calibrated model configurations across 278 sub-catchments.
+            </p>
+            <a
+              href="/data/crati-twin/crati-twin-infographic.jpg"
+              target="_blank"
+              rel="noopener"
+              class="text-sm font-medium link whitespace-nowrap"
+            >
+              View full size ↗
+            </a>
+          </div>
+          <details class="group">
+            <summary class="cursor-pointer select-none text-sm font-semibold text-accent-700 dark:text-accent-300 hover:underline">
+              Read Executive Summary
+            </summary>
+            <div class="mt-3 pt-3 border-t border-stone-200 dark:border-stone-800 space-y-3 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300 max-w-none">
+              <p class="max-w-none">
+                The Crati River Basin Digital Twin turns a physically based hydrological model calibrated against
+                seven years of local river-gauge records and NASA satellite data into an accessible planning map
+                for Calabria’s largest watershed.
+              </p>
+              <ul class="list-disc pl-5 space-y-1.5 max-w-none">
+                <li>
+                  <strong class="text-stone-900 dark:text-stone-100">Future water availability:</strong> Basin-wide water availability drops from
+                  <strong class="text-stone-900 dark:text-stone-100">−21%</strong> under moderate warming to
+                  <strong class="text-stone-900 dark:text-stone-100">−55%</strong> under extreme multi-year drought,
+                  with the sharpest supply deficits in the lower Crati valley and Sibari plain.
+                </li>
+                <li>
+                  <strong class="text-stone-900 dark:text-stone-100">Agricultural pollution pathways:</strong> Standardized reference tests separate
+                  <strong class="text-stone-900 dark:text-stone-100">110 Combined Priority</strong>,
+                  <strong class="text-stone-900 dark:text-stone-100">29 Groundwater Protection</strong>,
+                  <strong class="text-stone-900 dark:text-stone-100">29 Erosion Buffer</strong>, and
+                  <strong class="text-stone-900 dark:text-stone-100">110 Low-Export</strong> sub-catchments —
+                  with at least 4 of 5 models agreeing across <strong class="text-stone-900 dark:text-stone-100">86% of the basin</strong>.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Interactive Explorer Island -->
+    <section class="mt-8" aria-labelledby="explorer-heading">
+      <h2 id="explorer-heading" class="sr-only">Interactive Crati River Basin Explorer</h2>
+      <div id="crati-twin-root" data-base="/data/crati-twin">
+        <noscript>
+          <p class="card text-sm">Enable JavaScript to interact with the Crati River Basin Digital Twin map.</p>
+        </noscript>
+      </div>
+    </section>
+
+    <!-- 3. Grounded in Real Observations — Compact Credibility Strip -->
+    <section
+      class="mt-10 card border-l-4 border-l-accent-700 dark:border-l-accent-400 space-y-5"
+      aria-labelledby="credibility-heading"
+    >
+      <div class="space-y-2">
+        <h2 id="credibility-heading" class="font-serif text-2xl font-semibold text-stone-900 dark:text-stone-50">
+          Grounded in Real Observations
+        </h2>
+        <p class="text-sm sm:text-base leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+          This Digital Twin is built on a physically based hydrological model of the Crati watershed
+          calibrated and tested against seven years (2020–2026) of real river-gauge measurements and
+          NASA satellite data — so these scenarios reflect real basin behavior, not hypothetical illustrations.
+        </p>
+      </div>
+
+      <dl class="grid gap-3 md:grid-cols-3">
+        <div class="rounded-md border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/60 p-4">
+          <dt class="text-xs font-medium text-stone-500 dark:text-stone-400">
+            Outlet River Flow Accuracy (Sibari, 2020–2026)
+          </dt>
+          <dd class="mt-1 text-lg font-semibold text-stone-900 dark:text-stone-50">
+            KGE 0.76
+            <span class="block text-xs font-normal text-stone-500 dark:text-stone-400">(volume within 8%)</span>
+          </dd>
+        </div>
+        <div class="rounded-md border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/60 p-4">
+          <dt class="text-xs font-medium text-stone-500 dark:text-stone-400">
+            Satellite Evapotranspiration Agreement (NASA MODIS)
+          </dt>
+          <dd class="mt-1 text-lg font-semibold text-stone-900 dark:text-stone-50">
+            r = 0.89
+            <span class="block text-xs font-normal text-stone-500 dark:text-stone-400">(588 vs. 574 mm/yr)</span>
+          </dd>
+        </div>
+        <div class="rounded-md border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/60 p-4">
+          <dt class="text-xs font-medium text-stone-500 dark:text-stone-400">
+            Multi-Model Robustness
+          </dt>
+          <dd class="mt-1 text-lg font-semibold text-stone-900 dark:text-stone-50">
+            5 independent
+            <span class="block text-xs font-normal text-stone-500 dark:text-stone-400">calibrated configurations</span>
+          </dd>
+        </div>
+      </dl>
+
+      <div>
+        <a href="/crati-twin/technical-report/" class="btn-primary">
+          Read the Technical Report (Calibration, Validation &amp; Methods) →
+        </a>
+      </div>
+    </section>
+
+    <!-- 4. Stakeholder Briefings -->
+    <section class="mt-12" aria-labelledby="briefings-heading">
+      <h2 id="briefings-heading" class="section-title">Stakeholder briefings</h2>
+      <div class="grid gap-4 md:grid-cols-3">
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-3">
+          <h3 class="font-serif text-lg font-semibold">Farmers &amp; Irrigation Consortia</h3>
+          <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+            Under moderate-to-severe warming, summer soil moisture (Jun–Aug) declines by
+            <strong class="text-stone-900 dark:text-stone-100">14% to 34%</strong>, with the steepest supply deficits
+            concentrated in the lower Crati valley and Sibari plain.
+          </p>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-stone-600 dark:text-stone-400 max-w-none">
+            <li>Shift toward pressurized deficit irrigation and soil-moisture scheduling ahead of summer dry spells.</li>
+            <li>In <em>Groundwater Protection</em> zones, split nitrogen and mobile-herbicide doses away from autumn storms.</li>
+            <li>In <em>Erosion &amp; Buffer Strip</em> zones, maintain permanent inter-row cover in olive groves and orchards.</li>
+          </ul>
+        </article>
+
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-3">
+          <h3 class="font-serif text-lg font-semibold">Mayors &amp; Municipalities</h3>
+          <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+            Renewable groundwater recharge drops by <strong class="text-stone-900 dark:text-stone-100">19% to 52%</strong>
+            across warming scenarios, while seasonal shifts bring wetter winters without relieving dry-season municipal demand.
+          </p>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-stone-600 dark:text-stone-400 max-w-none">
+            <li>Use the <em>Stakeholder Impact</em> view to identify Critical (&gt; 40% loss) supply zones for local drought triggers.</li>
+            <li>Protect spring capture zones and shallow aquifers in <em>Groundwater Protection</em> and <em>Combined Priority</em> sub-catchments.</li>
+            <li>Prioritize distribution-network leak reduction in valley-floor municipalities facing multi-year drought stress.</li>
+          </ul>
+        </article>
+
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-3">
+          <h3 class="font-serif text-lg font-semibold">Regional Environmental Policy</h3>
+          <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+            Five independent calibrated models agree strongly across <strong class="text-stone-900 dark:text-stone-100">86% of the watershed</strong>
+            (240 of 278 sub-catchments), providing a defensible spatial baseline for EU Water Framework Directive and eco-scheme targeting.
+          </p>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-stone-600 dark:text-stone-400 max-w-none">
+            <li>Target agri-environmental incentives to the <strong class="text-stone-900 dark:text-stone-100">110 Combined Priority sub-catchments</strong> where leaching and wash-off overlap.</li>
+            <li>Account for plant CO₂ water-saving effects when bounding long-term basin water-allocation plans.</li>
+            <li>Pair intrinsic vulnerability maps with farm-level application records for operational water-quality monitoring.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Plain-Language Guide & Scope Note -->
+    <section class="mt-12 mb-16 pt-8 border-t border-stone-200 dark:border-stone-800 space-y-4 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300">
+      <h2 class="section-title">How to use this Digital Twin</h2>
+      <p class="max-w-none">
+        The Crati River Basin Digital Twin is an interactive map built to help farmers, irrigation consortia,
+        municipalities, and regional planners see how Calabria’s largest watershed responds to climate stress
+        and land-management choices.
+      </p>
+      <ul class="list-disc pl-5 space-y-2 max-w-none">
+        <li>
+          <strong class="text-stone-900 dark:text-stone-100">Future Water Availability:</strong> Compare five climate scenarios —
+          from moderate warming to extreme multi-year drought and seasonal rainfall shifts — across 278 sub-catchments.
+          Switch on the <strong class="text-stone-900 dark:text-stone-100">Plant CO₂ Water-Saving Effect</strong> to see how
+          vegetation partially buffers drying, or switch between <strong class="text-stone-900 dark:text-stone-100">Stakeholder Impact</strong>
+          and <strong class="text-stone-900 dark:text-stone-100">Scientific Metrics</strong>.
+        </li>
+        <li>
+          <strong class="text-stone-900 dark:text-stone-100">Agricultural Pollution Risk:</strong> Inspect whether each
+          sub-catchment is naturally more sensitive to <strong class="text-stone-900 dark:text-stone-100">groundwater leaching</strong>
+          (mobile compounds such as nitrates and soluble herbicides) or <strong class="text-stone-900 dark:text-stone-100">surface wash-off</strong>
+          (soil-bound compounds such as copper and sediment), together with tailored Best Management Practices and a 5-model confidence score.
+        </li>
+      </ul>
+      <p class="text-sm italic text-stone-500 dark:text-stone-400 max-w-none">
+        Scope note: This platform is designed for seasonal water-balance planning, drought preparedness, and land-use
+        vulnerability screening. It is not an hourly flash-flood early-warning system, and the pollution maps show
+        intrinsic natural transport risk rather than live measured chemical concentrations.
+      </p>
+    </section>
+  </Container>
+
+  <script>
+    import { mountCratiTwin } from "../components/islands/crati-twin/CratiTwinExplorer"
+    mountCratiTwin()
+  </script>
+</PageLayout>

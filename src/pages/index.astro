@@ -108,6 +108,34 @@ const news = (await getCollection("news")).filter((n) => !n.data.draft)
       </div>
     </section>
 
+    <!-- Crati Digital Twin featured card -->
+    <section class="mt-14">
+      <div class="card border-l-4 border-l-accent-700 dark:border-l-accent-400 grid gap-6 md:grid-cols-[18rem_1fr] items-center">
+        <a href="/crati-twin/" class="block rounded-md border border-stone-200 dark:border-stone-800 overflow-hidden bg-stone-50 dark:bg-stone-950">
+          <img
+            src="/data/crati-twin/crati-twin-infographic.jpg"
+            alt="Crati River Basin Digital Twin"
+            class="block w-full h-auto"
+            loading="lazy"
+          />
+        </a>
+        <div class="space-y-2.5">
+          <p class="eyebrow">Interactive Digital Twin · Calabria</p>
+          <h2 class="font-serif text-2xl font-semibold text-stone-900 dark:text-stone-50">
+            Crati River Basin Digital Twin
+          </h2>
+          <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+            Explore how climate warming, multi-year drought, and agricultural practices shape water availability
+            and water quality across 278 sub-catchments in Calabria’s largest river basin.
+          </p>
+          <div class="pt-1 flex flex-wrap gap-2">
+            <a href="/crati-twin/" class="btn-primary">Explore the Digital Twin →</a>
+            <a href="/crati-twin/technical-report/" class="btn">Technical Report</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Research map -->
     <section class="mt-14">
       <h2 class="section-title">Where the research happens</h2>

@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0",
+  "exported_utc": "2026-12-15T20:40:39Z",
+  "watershed": "Crati",
+  "region": "Calabria, Italy",
+  "basin_area_km2": 2393.55,
+  "n_subbasins": 36,
+  "n_lsus": 278,
+  "n_hrus": 3662,
+  "model": {
+    "name": "Crati_Calibrated_MAP",
+    "engine": "SWAT+",
+    "revision": "rev. 62.0.1",
+    "simulation_period": {
+      "start": "2016-01-01",
+      "end": "2026-11-24",
+      "warmup_years": 4,
+      "evaluation_start": "2020-01-01"
+    },
+    "nostress": 2
+  },
+  "ensemble": {
+    "size": 5,
+    "run_ids": [
+      31,
+      34,
+      16,
+      33,
+      20
+    ],
+    "map_run_id": 33
+  },
+  "gauges": [
+    {
+      "gauge_id": "1295_rr",
+      "station_name": "Sibari (rerated 2026)",
+      "swat_channel": "cha001",
+      "drainage_area_km2": 2393.55,
+      "role": "primary_outlet",
+      "metrics_run33_map_2020_2026": {
+        "n_days": 2354,
+        "KGE": 0.755,
+        "logKGE": 0.826,
+        "NSE": 0.559,
+        "PBIAS_pct": 7.9,
+        "r": 0.772,
+        "obs_mean_m3s": 29.8,
+        "sim_mean_m3s": 32.16,
+        "obs_p10_m3s": 7.9,
+        "sim_p10_m3s": 7.89,
+        "obs_p95_m3s": 90.94,
+        "sim_p95_m3s": 86.18
+      },
+      "metrics_top5_median_2020_2026": {
+        "n_days": 2354,
+        "KGE": 0.703,
+        "logKGE": 0.79,
+        "NSE": 0.575,
+        "PBIAS_pct": 16.2,
+        "r": 0.776,
+        "obs_mean_m3s": 29.8,
+        "sim_mean_m3s": 34.64,
+        "obs_p10_m3s": 7.9,
+        "sim_p10_m3s": 6.66,
+        "obs_p95_m3s": 90.94,
+        "sim_p95_m3s": 91.87
+      }
+    },
+    {
+      "gauge_id": "1015",
+      "station_name": "Cosenza - Busento",
+      "swat_channel": "cha075",
+      "drainage_area_km2": 144.97,
+      "role": "internal_diagnostic",
+      "metrics_run33_map_2020_2026": {
+        "n_days": 2020,
+        "KGE": 0.238,
+        "logKGE": 0.448,
+        "NSE": -0.467,
+        "PBIAS_pct": -32.0,
+        "r": 0.702,
+        "obs_mean_m3s": 3.49,
+        "sim_mean_m3s": 2.37,
+        "obs_p10_m3s": 1.09,
+        "sim_p10_m3s": 0.53,
+        "obs_p95_m3s": 7.62,
+        "sim_p95_m3s": 4.84
+      },
+      "metrics_top5_median_2020_2026": {
+        "n_days": 2020,
+        "KGE": 0.417,
+        "logKGE": 0.399,
+        "NSE": -0.109,
+        "PBIAS_pct": -27.9,
+        "r": 0.697,
+        "obs_mean_m3s": 3.49,
+        "sim_mean_m3s": 2.52,
+        "obs_p10_m3s": 1.09,
+        "sim_p10_m3s": 0.42,
+        "obs_p95_m3s": 7.62,
+        "sim_p95_m3s": 6.98
+      }
+    },
+    {
+      "gauge_id": "1025",
+      "station_name": "Castiglione (cha082)",
+      "swat_channel": "cha082",
+      "drainage_area_km2": 50.59,
+      "role": "internal_diagnostic",
+      "metrics_run33_map_2020_2026": {
+        "n_days": 1763,
+        "KGE": 0.159,
+        "logKGE": -0.026,
+        "NSE": -0.114,
+        "PBIAS_pct": 69.5,
+        "r": 0.578,
+        "obs_mean_m3s": 0.45,
+        "sim_mean_m3s": 0.77,
+        "obs_p10_m3s": 0.05,
+        "sim_p10_m3s": 0.0,
+        "obs_p95_m3s": 1.67,
+        "sim_p95_m3s": 2.01
+      },
+      "metrics_top5_median_2020_2026": {
+        "n_days": 1763,
+        "KGE": 0.231,
+        "logKGE": -0.079,
+        "NSE": 0.189,
+        "PBIAS_pct": 66.2,
+        "r": 0.609,
+        "obs_mean_m3s": 0.45,
+        "sim_mean_m3s": 0.75,
+        "obs_p10_m3s": 0.05,
+        "sim_p10_m3s": 0.0,
+        "obs_p95_m3s": 1.67,
+        "sim_p95_m3s": 2.11
+      }
+    },
+    {
+      "gauge_id": "1155",
+      "station_name": "Santa Sofia d'Epiro",
+      "swat_channel": "cha007",
+      "drainage_area_km2": 1238.74,
+      "role": "internal_diagnostic",
+      "metrics_run33_map_2020_2026": {
+        "n_days": 2339,
+        "KGE": -0.363,
+        "logKGE": 0.363,
+        "NSE": -0.352,
+        "PBIAS_pct": 122.3,
+        "r": 0.813,
+        "obs_mean_m3s": 8.34,
+        "sim_mean_m3s": 18.53,
+        "obs_p10_m3s": 0.96,
+        "sim_p10_m3s": 4.62,
+        "obs_p95_m3s": 26.99,
+        "sim_p95_m3s": 44.0
+      },
+      "metrics_top5_median_2020_2026": {
+        "n_days": 2339,
+        "KGE": -0.466,
+        "logKGE": 0.365,
+        "NSE": -0.266,
+        "PBIAS_pct": 138.9,
+        "r": 0.821,
+        "obs_mean_m3s": 8.34,
+        "sim_mean_m3s": 19.91,
+        "obs_p10_m3s": 0.96,
+        "sim_p10_m3s": 3.86,
+        "obs_p95_m3s": 26.99,
+        "sim_p95_m3s": 50.58
+      }
+    }
+  ],
+  "water_balance_mean_2020_2025": {
+    "year": "Mean_2020_2025",
+    "precip_mm": 947.0,
+    "snofall_mm": 35.8,
+    "et_mm": 588.1,
+    "ecanopy_mm": 24.7,
+    "ep_mm": 302.6,
+    "es_mm": 260.9,
+    "surq_gen_mm": 71.1,
+    "latq_mm": 189.5,
+    "perc_mm": 121.4,
+    "gw_q_mm": 124.8,
+    "revap_mm": 0.4,
+    "rchrg_dp_mm": 19.7,
+    "outlet_Q_mm": 388.4,
+    "outlet_Q_m3s": 29.46,
+    "modis_et_mm": 573.8,
+    "obs_sibari_rr_mm": 380.0,
+    "obs_sibari_rr_m3s": 28.82
+  },
+  "satellite_validation_2020_2025": {
+    "MODIS_ET_MOD16A2GF_mm_yr": 573.8,
+    "MAP_ET_mm_yr": 588.2,
+    "MAP_ET_monthly_KGE": 0.527,
+    "MAP_ET_monthly_r": 0.886,
+    "MODIS_LAI_MCD15A2H": 1.715,
+    "MAP_LAI_mean": 1.4,
+    "MAP_LAI_monthly_KGE": 0.357,
+    "MAP_LAI_monthly_r": 0.856
+  },
+  "methodology_notes": {
+    "co2": "Atmospheric CO2 is configured via parameters.bsn (co2 column, ppm) in SWAT+ rev. 62.0.1; baseline = 400 ppm, scenarios range 400\u2013850 ppm, including a dedicated severe_no_co2 pair to isolate physiological CO2 stomatal closure.",
+    "posthoc_particulate_washoff": "SWAT+ rev. 62.0.1 outputs hru_pest_aa sed_kg/ha = 0.000; particulate wash-off is computed post-hoc per HRU from SWAT+ soil_kg/ha, hru_ls_aa sedyld (t/ha/yr), soils.sol Layer-1 bd & carbon, Kd = Koc*(carbon/100), f_sorb = Kd/(Kd+0.5), top-10mm soil mass M = bd*1e5 kg/ha, CREAMS enrichment ratio er = 1.5, capped at soil_kg/ha.",
+    "ag_frac_definition": "Area fraction of agricultural land uses (agrl, agrr, oliv, orcd, grap, past) within each LSU.",
+    "tracer_exclusions": "Urban (urml, uidu, urhd) and wetland (wetw) HRUs are excluded from unit-load tracer applications."
+  },
+  "files": {
+    "lsus_geojson": "geo/lsus.geojson",
+    "channels_geojson": "geo/channels.geojson",
+    "gauges_geojson": "geo/gauges.geojson",
+    "climate_index": "climate/index.json",
+    "vulnerability": "vulnerability/unit_load.json"
+  }
+}

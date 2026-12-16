@@ -31,11 +31,18 @@ const count = (t: string) => publications.filter((p) => p.topics.includes(t)).le
 
     <section class="mt-12">
       <h2 class="section-title">Tools</h2>
-      <a href="/soil-moisture" class="card block hover:border-accent-400 dark:hover:border-accent-600 transition-colors group">
-        <div class="eyebrow">Live · updated daily</div>
-        <div class="mt-1 font-serif text-lg font-semibold group-hover:text-accent-700 dark:group-hover:text-accent-300">Calabria soil moisture explorer</div>
-        <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">Modelled water content of the top 28 cm for all 404 Calabrian municipalities over the last 31 days, with daily rainfall.</p>
-      </a>
+      <div class="grid gap-4 md:grid-cols-2">
+        <a href="/soil-moisture" class="card block hover:border-accent-400 dark:hover:border-accent-600 transition-colors group">
+          <div class="eyebrow">Live · updated daily</div>
+          <div class="mt-1 font-serif text-lg font-semibold group-hover:text-accent-700 dark:group-hover:text-accent-300">Calabria soil moisture explorer</div>
+          <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">Modelled water content of the top 28 cm for all 404 Calabrian municipalities over the last 31 days, with daily rainfall.</p>
+        </a>
+        <a href="/crati-twin/" class="card block hover:border-accent-400 dark:hover:border-accent-600 transition-colors group">
+          <div class="eyebrow">Interactive Digital Twin · 278 sub-catchments</div>
+          <div class="mt-1 font-serif text-lg font-semibold group-hover:text-accent-700 dark:group-hover:text-accent-300">Crati River Basin Digital Twin</div>
+          <p class="mt-1 text-sm text-stone-600 dark:text-stone-400">Explore ensemble climate stress-tests (including plant CO₂ water-saving) and agricultural leaching vs. wash-off vulnerability across Calabria’s largest watershed.</p>
+        </a>
+      </div>
     </section>
 
     <section class="mt-12" id="map">
