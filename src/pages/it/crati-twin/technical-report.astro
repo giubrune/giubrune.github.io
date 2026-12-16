@@ -1,0 +1,471 @@
+---
+// Rapporto Tecnico zero-JS del Digital Twin del Bacino del Fiume Crati (Italiano).
+import fs from "node:fs"
+import path from "node:path"
+import PageLayout from "@layouts/PageLayout.astro"
+import Container from "@components/Container.astro"
+import type {
+  ClimateIndex,
+  ClimateScenarioData,
+  CratiManifest,
+  VulnerabilityData,
+} from "@lib/crati-twin-types"
+
+const dataRoot = path.resolve(process.cwd(), "public/data/crati-twin")
+const manifest: CratiManifest = JSON.parse(fs.readFileSync(path.join(dataRoot, "manifest.json"), "utf-8"))
+const climateIndex: ClimateIndex = JSON.parse(fs.readFileSync(path.join(dataRoot, "climate/index.json"), "utf-8"))
+const climateScenarios: ClimateScenarioData[] = climateIndex.scenarios.map((s) =>
+  JSON.parse(fs.readFileSync(path.join(dataRoot, s.file), "utf-8")),
+)
+const vuln: VulnerabilityData = JSON.parse(
+  fs.readFileSync(path.join(dataRoot, "vulnerability/unit_load.json"), "utf-8"),
+)
+
+const wb = manifest.water_balance_mean_2020_2025
+const sat = manifest.satellite_validation_2020_2025
+const s850 = climateScenarios.find((s) => s.scenario_id === "severe_ssp585")!
+const s400 = climateScenarios.find((s) => s.scenario_id === "severe_no_co2")!
+const co2WyPp = (s850.basin_summary.water_yld.delta_pct_median - s400.basin_summary.water_yld.delta_pct_median).toFixed(1)
+const co2PercPp = (s850.basin_summary.perc.delta_pct_median - s400.basin_summary.perc.delta_pct_median).toFixed(1)
+const co2SwPp = (s850.basin_summary.jja_sw.delta_pct_median - s400.basin_summary.jja_sw.delta_pct_median).toFixed(1)
+
+const highAgree = (vuln.pathway_agreement_counts["5"] ?? 0) + (vuln.pathway_agreement_counts["4"] ?? 0)
+const highAgreePct = ((100 * highAgree) / manifest.n_lsus).toFixed(1)
+
+const calibratedParams = [
+  ["cn2_mult", "cntable.lum", "0.862", "[0.802, 0.877, 1.068]", "Fattore moltiplicativo su CN2"],
+  ["sol_z_mtn_mult", "soils.sol (> 15% pendenza)", "0.717", "[0.602, 0.717, 1.043]", "Moltiplicatore profondità suoli montani"],
+  ["sol_awc_mult", "soils.sol", "0.945", "[0.913, 1.095, 1.264]", "Moltiplicatore capacità idrica disponibile"],
+  ["sol_k_mult", "soils.sol", "1.665", "[0.717, 1.665, 2.952]", "Moltiplicatore conducibilità idraulica satura"],
+  ["esco", "hydrology.hyd", "0.862", "[0.822, 0.918, 0.962]", "Fattore compensazione evaporazione suolo"],
+  ["epco", "hydrology.hyd", "0.798", "[0.517, 0.671, 0.798]", "Fattore compensazione assorbimento radicale"],
+  ["perco", "hydrology.hyd", "0.597", "[0.597, 0.802, 0.918]", "Coefficiente di percolazione profonda"],
+  ["latq_co", "hydrology.hyd", "0.084", "[0.084, 0.131, 0.319]", "Coefficiente di deflusso laterale"],
+  ["alpha_bf", "aquifer.aqu", "0.0041", "[0.0041, 0.0089, 0.0131]", "Costante di esaurimento di base (1/giorno)"],
+  ["revap_co", "aquifer.aqu", "0.084", "[0.066, 0.084, 0.123]", "Coefficiente di risalita capillare da falda"],
+  ["rchrg_dp", "aquifer.aqu", "0.142", "[0.034, 0.108, 0.153]", "Frazione di ricarica verso acquifero profondo"],
+  ["blai_mult", "plants.plt (boschi/frutteti)", "1.240", "[0.861, 1.187, 1.240]", "Moltiplicatore LAI massimo potenziale"],
+]
+
+function fmtScenRange(d: { delta_pct_median: number; delta_pct_min: number; delta_pct_max: number }): string {
+  const sgn = (v: number) => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`
+  return `${sgn(d.delta_pct_median)} [${sgn(d.delta_pct_min)}, ${sgn(d.delta_pct_max)}]`
+}
+
+function fmtForcingIt(sc: ClimateScenarioData): string {
+  const f = sc.forcing as Record<string, number | string>
+  const dpStr =
+    f.dp_mode === "seasonal"
+      ? "+10% Dic–Feb / −25% Giu–Ago"
+      : `${Math.round((Number(f.dp_mult) - 1) * 100)}% tutto l'anno`
+  return `+${f.dt_c} °C, ${dpStr}, ${f.co2_ppm} ppm`
+}
+---
+
+<PageLayout
+  title="Digital Twin del Bacino del Crati — Rapporto Tecnico"
+  description="Calibrazione, validazione multi-variabile, bilancio idrico, protocollo climatico/CO₂ e metodologia dei traccianti agrochimici per l'ensemble SWAT+ rev. 62.0.1 del bacino del Crati."
+>
+  <article class="pt-28 sm:pt-32 pb-20 report-article">
+    <Container size="wide">
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-stone-200 dark:border-stone-800">
+        <a href="/it/crati-twin/" class="text-sm font-semibold link">← Torna al Digital Twin del Crati</a>
+        <button type="button" class="btn" onclick="window.print()">Stampa / Salva in PDF</button>
+      </div>
+
+      <header class="mb-10">
+        <p class="eyebrow">Documentazione Tecnica · SWAT+ {manifest.model.revision}</p>
+        <h1 class="page-heading mt-2">Digital Twin del Bacino del Crati — Rapporto Tecnico</h1>
+        <p class="mt-3 text-sm text-stone-600 dark:text-stone-400 max-w-none">
+          Modello: <code>{manifest.model.name}</code> · Superficie: {manifest.basin_area_km2.toFixed(2)} km² ·
+          Discretizzazione: {manifest.n_subbasins} sottobacini principali, {manifest.n_lsus} LSU, {manifest.n_hrus} HRU ·
+          Ensemble: Top-{manifest.ensemble.size} comportamentale (<code>{manifest.ensemble.run_ids.join(", ")}</code>; MAP <code>#{manifest.ensemble.map_run_id}</code>)
+        </p>
+      </header>
+
+      <!-- Sezione 1 -->
+      <section class="space-y-4 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300">
+        <h2 class="section-title">1. Configurazione del Modello e Baseline Strutturale</h2>
+        <p class="max-w-none">
+          Il motore idrologico del Digital Twin del Crati è un modello semi-distribuito <strong>SWAT+ ({manifest.model.revision})</strong>
+          calibrato (<code>{manifest.model.name}</code>) sull’intero bacino di <strong>{manifest.basin_area_km2.toFixed(2)} km²</strong>
+          in Calabria settentrionale, discretizzato in <strong>36 sottobacini principali</strong>, <strong>278 Landscape Units (LSU)</strong>,
+          <strong>278 aste fluviali</strong> e <strong>3.662 Hydrologic Response Units (HRU)</strong>.
+        </p>
+        <ul class="list-disc pl-5 space-y-2 max-w-none">
+          <li>
+            <strong>Finestra di simulazione:</strong> <code>2016-01-01</code> – <code>2026-11-24</code> (11 anni), con
+            <strong>4 anni di warm-up (<code>nyskip = 4</code>)</strong> e valutazione sul periodo <code>2020–2026</code>
+            (bilancio idrico annuo e validazione satellitare su anni solari completi <code>2020–2025</code>).
+          </li>
+          <li>
+            <strong>Forzanti meteorologiche:</strong> 20 stazioni pluviometriche giornaliere ARPACAL ricostruite (<code>pcp.cli</code>)
+            e 16 stazioni termometriche ARPACAL (<code>tmp.cli</code>), integrate da radiazione solare, umidità relativa e vento
+            (<code>weather-sta.cli</code>), con gradienti altimetrici fissi nulli (<code>plaps = 0</code>, <code>tlaps = 0</code>) poiché
+            la rete locale risolve direttamente i profili altimetrici.
+          </li>
+          <li>
+            <strong>Baseline strutturale (<code>litter_plhv</code>):</strong> <code>nostress = 2</code> in <code>codes.bsn</code>
+            (disabilita stress artificiali da N/P sulle colture perenni non fertilizzate mantenendo attivi gli stress idrico e termico);
+            fenologia calibrata per specie calabresi in <code>plants.plt</code>, lettiera persistente in <code>plant.ini</code>,
+            gestione <code>pl_hv_summer1</code> su tutte le 12 classi vegetate e geometria uniforme degli acquiferi superficiali
+            (<code>dep_bot = 30,0 m</code>, <code>dep_wt = 5,0 m</code>, <code>flo_min = 15,0 m</code>).
+          </li>
+        </ul>
+      </section>
+
+      <!-- Sezione 2 -->
+      <section class="mt-12 pt-8 border-t border-stone-200 dark:border-stone-800 space-y-4 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300">
+        <h2 class="section-title">2. Calibrazione e Incertezza d’Ensemble</h2>
+        <p class="max-w-none">
+          La calibrazione è stata eseguita tramite un campionamento Latin Hypercube multi-obiettivo (40 membri) su 12 parametri
+          di suolo, Curve Number, evapotraspirazione, deflusso laterale, acquifero e vegetazione rispetto a 4 stazioni idrometriche
+          ARPACAL e alle serie satellitari MODIS ET e LAI. I <strong>5 set comportamentali migliori</strong>
+          (Run <code>#31, #34, #16, #33 [MAP], #20</code>) compongono l’ensemble usato per quantificare intervalli di incertezza e accordo spaziale.
+        </p>
+        <div class="overflow-x-auto">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Parametro</th>
+                <th>File SWAT+</th>
+                <th>MAP (<code>#33</code>)</th>
+                <th>Intervallo Top-5 <code>[min, med, max]</code></th>
+                <th>Ruolo fisico</th>
+              </tr>
+            </thead>
+            <tbody>
+              {calibratedParams.map(([p, f, m, r, desc]) => (
+                <tr>
+                  <td><code>{p}</code></td>
+                  <td><code>{f}</code></td>
+                  <td class="tabular-nums">{m}</td>
+                  <td class="tabular-nums"><code>{r}</code></td>
+                  <td>{desc}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Sezione 3 -->
+      <section class="mt-12 pt-8 border-t border-stone-200 dark:border-stone-800 space-y-5 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300">
+        <h2 class="section-title">3. Validazione Multi-Variabile e Bilancio Idrico (2020–2025)</h2>
+
+        <div class="grid gap-6 lg:grid-cols-[1.35fr_1fr] items-start">
+          <figure class="m-0">
+            <svg
+              viewBox="0 0 640 260"
+              role="img"
+              aria-label="Bilancio idrico medio annuo 2020-2025 del bacino del Crati in millimetri all'anno"
+              class="w-full h-auto block rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/60 p-2 wb-svg"
+            >
+              <line x1="165" y1="24" x2="165" y2="218" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" />
+              <line x1="165" y1="218" x2="605" y2="218" stroke="currentColor" stroke-opacity="0.25" stroke-width="1" />
+
+              <text x="155" y="47" text-anchor="end" class="svg-lbl">Precipitazione (P)</text>
+              <rect x="165" y="32" width={(wb.precip_mm * 0.42).toFixed(1)} height="20" rx="2" fill="#1d5b79" />
+              <text x="570" y="47" class="svg-val">{wb.precip_mm.toFixed(1)} mm/anno</text>
+
+              <text x="155" y="83" text-anchor="end" class="svg-lbl">Evapotraspirazione (ET)</text>
+              <rect x="165" y="68" width={(wb.et_mm * 0.42).toFixed(1)} height="20" rx="2" fill="#3f6a45" />
+              <line
+                x1={(165 + wb.modis_et_mm * 0.42).toFixed(1)}
+                y1="64"
+                x2={(165 + wb.modis_et_mm * 0.42).toFixed(1)}
+                y2="92"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-dasharray="3 2"
+              />
+              <text x="418" y="83" class="svg-val">{wb.et_mm.toFixed(1)} (MODIS {wb.modis_et_mm.toFixed(1)})</text>
+
+              <text x="155" y="119" text-anchor="end" class="svg-lbl">Deflusso Chiusura (Q)</text>
+              <rect x="165" y="104" width={(wb.outlet_Q_mm * 0.42).toFixed(1)} height="20" rx="2" fill="#15435a" />
+              <line
+                x1={(165 + wb.obs_sibari_rr_mm * 0.42).toFixed(1)}
+                y1="100"
+                x2={(165 + wb.obs_sibari_rr_mm * 0.42).toFixed(1)}
+                y2="128"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-dasharray="3 2"
+              />
+              <text x="336" y="119" class="svg-val">{wb.outlet_Q_mm.toFixed(1)} (Oss. {wb.obs_sibari_rr_mm.toFixed(1)})</text>
+
+              <text x="155" y="155" text-anchor="end" class="svg-lbl">Deflusso Laterale (latq)</text>
+              <rect x="165" y="140" width={(wb.latq_mm * 0.42).toFixed(1)} height="20" rx="2" fill="#7d6340" />
+              <text x="252" y="155" class="svg-val">{wb.latq_mm.toFixed(1)} mm/anno</text>
+
+              <text x="155" y="191" text-anchor="end" class="svg-lbl">Deflusso di Falda (gw_q)</text>
+              <rect x="165" y="176" width={(wb.gw_q_mm * 0.42).toFixed(1)} height="20" rx="2" fill="#2b6a8c" opacity="0.8" />
+              <text x="225" y="191" class="svg-val">{wb.gw_q_mm.toFixed(1)} mm/anno (surq {wb.surq_gen_mm.toFixed(1)})</text>
+
+              <text x="165" y="236" text-anchor="middle" class="svg-tick">0</text>
+              <text x="270" y="236" text-anchor="middle" class="svg-tick">250</text>
+              <text x="375" y="236" text-anchor="middle" class="svg-tick">500</text>
+              <text x="480" y="236" text-anchor="middle" class="svg-tick">750</text>
+              <text x="585" y="236" text-anchor="middle" class="svg-tick">1000 mm/anno</text>
+            </svg>
+            <figcaption class="mt-2 text-xs text-stone-500 dark:text-stone-400">
+              Figura 1. Bilancio idrico medio annuo 2020–2025 (Run #33 MAP). Le linee tratteggiate indicano MODIS MOD16A2GF ET
+              ({wb.modis_et_mm.toFixed(1)} mm/anno) e il deflusso osservato a Sibari ritarato ({wb.obs_sibari_rr_mm.toFixed(1)} mm/anno;
+              {wb.outlet_Q_m3s.toFixed(2)} m³/s simulati vs. {wb.obs_sibari_rr_m3s.toFixed(2)} m³/s osservati).
+            </figcaption>
+          </figure>
+
+          <div class="card space-y-3">
+            <h3 class="font-serif text-lg font-semibold">Validazione Satellitare (2020–2025)</h3>
+            <ul class="list-disc pl-5 space-y-2 text-sm">
+              <li>
+                <strong>MODIS ET (MOD16A2GF):</strong> {sat.MAP_ET_mm_yr.toFixed(1)} simulati vs. {sat.MODIS_ET_MOD16A2GF_mm_yr.toFixed(1)} mm/anno osservati
+                (correlazione mensile <code>r = {sat.MAP_ET_monthly_r.toFixed(3)}</code>, <code>KGE = {sat.MAP_ET_monthly_KGE.toFixed(3)}</code>).
+              </li>
+              <li>
+                <strong>MODIS LAI (MCD15A2H):</strong> {sat.MAP_LAI_mean.toFixed(2)} simulati vs. {sat.MODIS_LAI_MCD15A2H.toFixed(2)} m²/m² osservati
+                (correlazione mensile <code>r = {sat.MAP_LAI_monthly_r.toFixed(3)}</code>, <code>KGE = {sat.MAP_LAI_monthly_KGE.toFixed(3)}</code>).
+              </li>
+            </ul>
+            <p class="text-sm text-stone-600 dark:text-stone-400 max-w-none">
+              Il deflusso laterale ({wb.latq_mm.toFixed(1)} mm/anno) e il deflusso di base ({wb.gw_q_mm.toFixed(1)} mm/anno)
+              rappresentano ~82% del deflusso totale, a conferma della natura sub-superficiale del bacino.
+            </p>
+          </div>
+        </div>
+
+        <h3 class="font-serif text-xl font-semibold pt-2">Validazione alle Stazioni Idrometriche ARPACAL (2020–2026)</h3>
+        <div class="overflow-x-auto">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Stazione</th>
+                <th>Nome</th>
+                <th>Canale</th>
+                <th>Area (km²)</th>
+                <th>Ruolo</th>
+                <th>KGE (MAP / Top-5)</th>
+                <th>logKGE (MAP / Top-5)</th>
+                <th>NSE (MAP)</th>
+                <th>PBIAS % (MAP)</th>
+                <th>r (MAP)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {manifest.gauges.map((g) => {
+                const m = g.metrics_run33_map_2020_2026
+                const e = g.metrics_top5_median_2020_2026
+                return (
+                  <tr>
+                    <td><code>{g.gauge_id}</code></td>
+                    <td>{g.station_name}</td>
+                    <td><code>{g.swat_channel}</code></td>
+                    <td class="tabular-nums">{g.drainage_area_km2.toFixed(1)}</td>
+                    <td>{g.role === "primary_outlet" ? "Chiusura principale" : "Diagnostica interna"}</td>
+                    <td class="tabular-nums">{m.KGE.toFixed(3)} / {e.KGE.toFixed(3)}</td>
+                    <td class="tabular-nums">{m.logKGE.toFixed(3)} / {e.logKGE.toFixed(3)}</td>
+                    <td class="tabular-nums">{m.NSE.toFixed(3)}</td>
+                    <td class="tabular-nums">{m.PBIAS_pct > 0 ? `+${m.PBIAS_pct.toFixed(1)}` : m.PBIAS_pct.toFixed(1)}%</td>
+                    <td class="tabular-nums">{m.r.toFixed(3)}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p class="text-sm text-stone-600 dark:text-stone-400 max-w-none">
+          <strong>Chiusura principale vs. stazioni interne:</strong> Sibari (<code>1295_rr</code>, scala di deflusso ritarata 2026)
+          chiude l’intero bacino di 2.393,55 km² (<code>KGE = 0,755</code>, <code>logKGE = 0,826</code>, <code>PBIAS = +7,9%</code>).
+          Le tre stazioni interne (<code>1155</code>, <code>1015</code>, <code>1025</code>) mostrano buona correlazione temporale
+          (<code>r = 0,58–0,81</code>), ma risentono di derivazioni locali non modellate e incertezze di scala di deflusso
+          (es. <code>+122%</code> a Santa Sofia d’Epiro <code>1155</code>) e vengono quindi utilizzate come diagnostica di timing.
+        </p>
+      </section>
+
+      <!-- Sezione 4 -->
+      <section class="mt-12 pt-8 border-t border-stone-200 dark:border-stone-800 space-y-4 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300">
+        <h2 class="section-title">4. Protocollo degli Scenari Climatici e CO₂</h2>
+        <p class="max-w-none">
+          Cinque scenari delta-change sono stati eseguiti su tutti e 5 i membri dell’ensemble (25 simulazioni climatiche + 5 baseline,
+          <code>nyskip = 4</code>, valutazione 2020–2026), perturbando direttamente i 20 file <code>.pcp</code>, i 16 file <code>.tmp</code>
+          e il parametro <code>co2</code> in <code>parameters.bsn</code> (verificato tramite <code>co2.out</code>).
+        </p>
+        <div class="overflow-x-auto">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Forzanti (ΔT, ΔP, CO₂)</th>
+                <th>Disponibilità Idrica Δ%</th>
+                <th>Ricarica (<code>perc</code>) Δ%</th>
+                <th>ET Δ%</th>
+                <th>Umidità Estiva (Giu–Ago) Δ%</th>
+              </tr>
+            </thead>
+            <tbody>
+              {climateScenarios.map((sc) => {
+                const bs = sc.basin_summary
+                return (
+                  <tr>
+                    <td><code>{sc.scenario_id}</code></td>
+                    <td>{fmtForcingIt(sc)}</td>
+                    <td class="tabular-nums">{fmtScenRange(bs.water_yld)}</td>
+                    <td class="tabular-nums">{fmtScenRange(bs.perc)}</td>
+                    <td class="tabular-nums">{fmtScenRange(bs.et)}</td>
+                    <td class="tabular-nums">{fmtScenRange(bs.jja_sw)}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p class="text-sm text-stone-600 dark:text-stone-400 max-w-none">
+          <strong>Isolamento dell’effetto fisiologico della CO₂:</strong> Il confronto tra <code>severe_ssp585</code> (850 ppm) e
+          <code>severe_no_co2</code> (400 ppm) a parità di forzante climatica (+4,0 °C, −20% piogge) mostra che la chiusura stomatica
+          indotta dalla CO₂ attenua la perdita mediana di disponibilità idrica di <strong>+{co2WyPp} punti percentuali</strong>,
+          la ricarica di falda di <strong>+{co2PercPp} pp</strong> e l’umidità del suolo estiva di <strong>+{co2SwPp} pp</strong>.
+        </p>
+      </section>
+
+      <!-- Sezione 5 -->
+      <section class="mt-12 pt-8 border-t border-stone-200 dark:border-stone-800 space-y-4 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300">
+        <h2 class="section-title">5. Protocollo di Vulnerabilità Intrinseca da Agrofarmaci</h2>
+        <p class="max-w-none">
+          In assenza di registri aziendali dei trattamenti e con <code>nostress = 2</code>, la vulnerabilità è definita come
+          <strong>potenziale intrinseco di trasporto</strong> tramite due traccianti unitari idealizzati con identica persistenza
+          (<code>DT50 = 60 giorni</code>, <code>pl_uptake = 0,0</code>), applicati a <code>0,5 kg/ha</code> il 15 aprile e
+          <code>0,5 kg/ha</code> il 15 ottobre (<code>1,0 kg/ha/anno</code> nominali, <code>broadcast</code> <code>app_eff = 0,90</code>)
+          su 12 classi terrestri (<strong>{vuln.framing.applied_area_pct}%</strong> del bacino; escluse aree urbane e zone umide,
+          con invarianza idrologica esatta <code>max |diff| = 0,000000 mm/anno</code> su tutti e 5 i membri).
+        </p>
+        <ul class="list-disc pl-5 space-y-1.5 max-w-none">
+          <li><strong>Tracciante mobile (<code>tracer_mob</code>):</strong> <code>Koc = 20 L/kg</code>, solubilità <code>1.000 mg/L</code> → lisciviazione in falda (<code>latq + perc</code>).</li>
+          <li><strong>Tracciante fortemente adsorbito (<code>tracer_sorb</code>):</strong> <code>Koc = 10.000 L/kg</code>, solubilità <code>1,0 mg/L</code> → ruscellamento superficiale (<code>surq + sedimento particolato</code>).</li>
+        </ul>
+
+        <h3 class="font-serif text-xl font-semibold pt-2">Formulazione Post-Hoc CREAMS per il Trasporto Particolato</h3>
+        <p class="max-w-none">
+          La verifica diagnostica ha confermato che SWAT+ rev. 62.0.1 restituisce <code>sed_kg/ha = 0,000</code> in
+          <code>hru_pest_aa.txt</code> su tutte le 3.662 HRU nonostante 1.670 HRU in erosione (<code>sedyld &gt; 0</code>).
+          Per quantificare in modo trasparente il trasporto legato ai sedimenti senza alterare l’idrologia SWAT+, la quota
+          particolata annua è calcolata post-hoc per ogni HRU a partire da <code>soil_kg/ha</code>, <code>sedyld</code>
+          (t/ha/anno) e densità apparente (<code>bd</code>) / carbonio organico (<code>carbon</code>) del primo strato di <code>soils.sol</code>:
+        </p>
+        <pre class="rounded-lg border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 p-4 overflow-x-auto text-xs sm:text-sm leading-relaxed"><code>M_soil (kg/ha)     = bd × 10⁵                           (massa suolo primi 10 mm)
+Kd (L/kg)          = Koc × (carbon / 100)
+f_sorb             = Kd / (Kd + 0.5)                    (frazione adsorbita a 0,5 L/kg)
+C_solid (g/t)      = (soil_kg_ha × 1000 × f_sorb) / (M_soil / 1000)
+sed_posthoc (g/ha) = min(C_solid × sedyld × er, soil_kg_ha × 1000)   con CREAMS er = 1,5</code></pre>
+
+        <div class="overflow-x-auto">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Esportazione Media Annua di Bacino (g/ha/anno per 1 kg/ha/anno)</th>
+                <th>Mediana Ensemble</th>
+                <th>Intervallo Top-5 <code>[min, max]</code></th>
+                <th>MAP (<code>#33</code>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>tracer_mob</code> sub-superficiale totale (<code>latq + perc</code>)</td>
+                <td class="tabular-nums">{vuln.basin_summary_g_ha_yr.mob_subsurf.median.toFixed(3)}</td>
+                <td class="tabular-nums">[{vuln.basin_summary_g_ha_yr.mob_subsurf.min.toFixed(3)}, {vuln.basin_summary_g_ha_yr.mob_subsurf.max.toFixed(3)}]</td>
+                <td class="tabular-nums">{vuln.basin_summary_g_ha_yr.mob_subsurf.map.toFixed(3)}</td>
+              </tr>
+              <tr>
+                <td><code>tracer_sorb</code> ruscellamento totale (<code>surq + sed_posthoc</code>)</td>
+                <td class="tabular-nums">{vuln.basin_summary_g_ha_yr.sorb_washoff_total.median.toFixed(3)}</td>
+                <td class="tabular-nums">[{vuln.basin_summary_g_ha_yr.sorb_washoff_total.min.toFixed(3)}, {vuln.basin_summary_g_ha_yr.sorb_washoff_total.max.toFixed(3)}]</td>
+                <td class="tabular-nums">{vuln.basin_summary_g_ha_yr.sorb_washoff_total.map.toFixed(3)}</td>
+              </tr>
+              <tr>
+                <td>— Quota disciolta in superficie (<code>surq</code>)</td>
+                <td class="tabular-nums">{vuln.basin_summary_g_ha_yr.sorb_surq.median.toFixed(3)}</td>
+                <td class="tabular-nums">[{vuln.basin_summary_g_ha_yr.sorb_surq.min.toFixed(3)}, {vuln.basin_summary_g_ha_yr.sorb_surq.max.toFixed(3)}]</td>
+                <td class="tabular-nums">{vuln.basin_summary_g_ha_yr.sorb_surq.map.toFixed(3)}</td>
+              </tr>
+              <tr>
+                <td>— Quota particolata CREAMS (<code>sed_posthoc</code>)</td>
+                <td class="tabular-nums">{vuln.basin_summary_g_ha_yr.sorb_sed_posthoc.median.toFixed(3)}</td>
+                <td class="tabular-nums">[{vuln.basin_summary_g_ha_yr.sorb_sed_posthoc.min.toFixed(3)}, {vuln.basin_summary_g_ha_yr.sorb_sed_posthoc.max.toFixed(3)}]</td>
+                <td class="tabular-nums">{vuln.basin_summary_g_ha_yr.sorb_sed_posthoc.map.toFixed(3)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-sm text-stone-600 dark:text-stone-400 max-w-none">
+          <strong>Classificazione dei percorsi e accordo (278 LSU):</strong> Con le soglie mediane d’ensemble
+          (lisciviazione = <code>{vuln.thresholds_g_ha_yr.leaching_median.toFixed(2)} g/ha/anno</code>,
+          ruscellamento = <code>{vuln.thresholds_g_ha_yr.washoff_median.toFixed(2)} g/ha/anno</code>), il bacino si ripartisce in
+          <strong>{vuln.pathway_counts["Dual-Risk"]} Rischio Combinato</strong>,
+          <strong>{vuln.pathway_counts["Leaching-Dominated"]} Lisciviazione in Falda</strong>,
+          <strong>{vuln.pathway_counts["Wash-Off-Dominated"]} Ruscellamento Superficiale</strong> e
+          <strong>{vuln.pathway_counts["Low-Export"]} Basso Trasporto Intrinseco</strong>.
+          <strong>{highAgree} / {manifest.n_lsus} LSU ({highAgreePct}%)</strong> raggiungono un accordo ≥ 4/5
+          (<strong>{vuln.pathway_agreement_counts["5"]}</strong> unanimi 5/5).
+        </p>
+      </section>
+    </Container>
+  </article>
+</PageLayout>
+
+<style>
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+
+  .report-table th,
+  .report-table td {
+    text-align: left;
+    padding: 0.5rem 0.65rem;
+    border-bottom: 1px solid #e7e5e4;
+    vertical-align: top;
+  }
+
+  :global(html.dark) .report-table th,
+  :global(html.dark) .report-table td {
+    border-bottom-color: #292524;
+  }
+
+  .report-table th {
+    background: #f5f5f4;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  :global(html.dark) .report-table th {
+    background: #1c1917;
+  }
+
+  .wb-svg .svg-lbl {
+    font-size: 12px;
+    fill: currentColor;
+  }
+
+  .wb-svg .svg-val {
+    font-size: 11.5px;
+    font-weight: 600;
+    fill: currentColor;
+  }
+
+  .wb-svg .svg-tick {
+    font-size: 11px;
+    fill: currentColor;
+    opacity: 0.7;
+  }
+
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+
+    .report-article {
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
+  }
+</style>

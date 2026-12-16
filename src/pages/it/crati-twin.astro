@@ -1,0 +1,238 @@
+---
+// Digital Twin del Bacino del Fiume Crati — versione italiana (zero duplicazione dati).
+import fs from "node:fs"
+import path from "node:path"
+import PageLayout from "@layouts/PageLayout.astro"
+import Container from "@components/Container.astro"
+
+const title = "Digital Twin del Bacino del Fiume Crati"
+const description =
+  "Digital Twin idrologico interattivo del Bacino del Fiume Crati (Calabria, 2.394 km²): esplora la disponibilità idrica futura e i rischi di inquinamento agricolo su 278 sottobacini."
+
+const hasItHero = fs.existsSync(
+  path.resolve(process.cwd(), "public/data/crati-twin/crati-twin-infographic-it.jpg"),
+)
+const heroImg = hasItHero
+  ? "/data/crati-twin/crati-twin-infographic-it.jpg"
+  : "/data/crati-twin/crati-twin-infographic.jpg"
+---
+
+<PageLayout title={title} description={description} image={heroImg}>
+  <section class="pt-28 sm:pt-32 pb-8 border-b border-stone-200 dark:border-stone-800 bg-gradient-to-b from-accent-50/60 to-transparent dark:from-accent-900/20">
+    <Container size="wide">
+      <p class="eyebrow">Esploratore Idrologico Interattivo · Calabria</p>
+      <h1 class="page-heading mt-2">{title}</h1>
+      <p class="mt-3 text-base sm:text-lg text-stone-600 dark:text-stone-400 max-w-none">
+        2.394 km² · 278 sottobacini · Stress idrico climatico e vulnerabilità intrinseca da agrofarmaci
+      </p>
+    </Container>
+  </section>
+
+  <Container size="wide">
+    <!-- 1. Infografica Hero (proporzioni naturali, nessun taglio) + Sintesi Esecutiva -->
+    <section class="mt-8" aria-label="Infografica di sintesi">
+      <div class="rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/60 overflow-hidden">
+        <a
+          href={heroImg}
+          target="_blank"
+          rel="noopener"
+          class="block bg-stone-50 dark:bg-stone-950"
+          title="Apri l’infografica a piena risoluzione in una nuova scheda"
+        >
+          <img
+            src={heroImg}
+            alt="Infografica del Digital Twin del Bacino del Fiume Crati su disponibilità idrica futura e percorsi di vulnerabilità agrochimica"
+            class="block w-full h-auto"
+            loading="eager"
+          />
+        </a>
+        <div class="p-4 sm:p-5 border-t border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-900/80 space-y-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <p class="text-sm text-stone-600 dark:text-stone-400 max-w-none">
+              Scenari interattivi di bacino costruiti su 5 configurazioni calibrate indipendenti per 278 sottobacini.
+            </p>
+            <a
+              href={heroImg}
+              target="_blank"
+              rel="noopener"
+              class="text-sm font-medium link whitespace-nowrap"
+            >
+              Apri a piena risoluzione ↗
+            </a>
+          </div>
+          <details class="group">
+            <summary class="cursor-pointer select-none text-sm font-semibold text-accent-700 dark:text-accent-300 hover:underline">
+              Leggi la Sintesi Esecutiva
+            </summary>
+            <div class="mt-3 pt-3 border-t border-stone-200 dark:border-stone-800 space-y-3 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300 max-w-none">
+              <p class="max-w-none">
+                Il Digital Twin del Bacino del Fiume Crati trasforma un modello idrologico fisicamente basato,
+                calibrato su sette anni di misure idrometriche locali e osservazioni satellitari NASA, in una mappa
+                operativa per il principale bacino idrografico della Calabria.
+              </p>
+              <ul class="list-disc pl-5 space-y-1.5 max-w-none">
+                <li>
+                  <strong class="text-stone-900 dark:text-stone-100">Disponibilità idrica futura:</strong> La risorsa idrica di bacino
+                  cala dal <strong class="text-stone-900 dark:text-stone-100">−21%</strong> nello scenario di riscaldamento moderato
+                  al <strong class="text-stone-900 dark:text-stone-100">−55%</strong> in condizioni di siccità pluriennale estrema,
+                  con i deficit più marcati nella bassa valle del Crati e nella Piana di Sibari.
+                </li>
+                <li>
+                  <strong class="text-stone-900 dark:text-stone-100">Percorsi di inquinamento agricolo:</strong> I test con traccianti
+                  di riferimento distinguono <strong class="text-stone-900 dark:text-stone-100">110 sottobacini a Rischio Combinato</strong>,
+                  <strong class="text-stone-900 dark:text-stone-100">29 a prevalente Lisciviazione in Falda</strong>,
+                  <strong class="text-stone-900 dark:text-stone-100">29 a prevalente Ruscellamento Superficiale</strong> e
+                  <strong class="text-stone-900 dark:text-stone-100">110 a Basso Trasporto Intrinseco</strong> — con accordo di almeno
+                  4 modelli su 5 sull’<strong class="text-stone-900 dark:text-stone-100">86% del bacino</strong>.
+                </li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Esploratore Interattivo (stessi dati statici, localizzato via data-locale="it") -->
+    <section class="mt-8" aria-labelledby="explorer-heading">
+      <h2 id="explorer-heading" class="sr-only">Esploratore Interattivo del Bacino del Fiume Crati</h2>
+      <div id="crati-twin-root" data-base="/data/crati-twin" data-locale="it">
+        <noscript>
+          <p class="card text-sm">Abilita JavaScript per interagire con la mappa del Digital Twin del Bacino del Crati.</p>
+        </noscript>
+      </div>
+    </section>
+
+    <!-- 3. Fondato su Osservazioni Reali — Fascia di Credibilità -->
+    <section
+      class="mt-10 card border-l-4 border-l-accent-700 dark:border-l-accent-400 space-y-5"
+      aria-labelledby="credibility-heading"
+    >
+      <div class="space-y-2">
+        <h2 id="credibility-heading" class="font-serif text-2xl font-semibold text-stone-900 dark:text-stone-50">
+          Fondato su Osservazioni Reali
+        </h2>
+        <p class="text-sm sm:text-base leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+          Questo Digital Twin si basa su un modello idrologico fisicamente basato del bacino del Crati,
+          calibrato e verificato su sette anni (2020–2026) di misure idrometriche reali e dati satellitari NASA:
+          gli scenari riflettono quindi la risposta fisica effettiva del territorio, non stime astratte.
+        </p>
+      </div>
+
+      <dl class="grid gap-3 md:grid-cols-3">
+        <div class="rounded-md border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/60 p-4">
+          <dt class="text-xs font-medium text-stone-500 dark:text-stone-400">
+            Accuratezza Portate alla Chiusura (Sibari, 2020–2026)
+          </dt>
+          <dd class="mt-1 text-lg font-semibold text-stone-900 dark:text-stone-50">
+            KGE 0,76
+            <span class="block text-xs font-normal text-stone-500 dark:text-stone-400">(volume entro l’8%)</span>
+          </dd>
+        </div>
+        <div class="rounded-md border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/60 p-4">
+          <dt class="text-xs font-medium text-stone-500 dark:text-stone-400">
+            Accordo Evapotraspirazione Satellitare (NASA MODIS)
+          </dt>
+          <dd class="mt-1 text-lg font-semibold text-stone-900 dark:text-stone-50">
+            r = 0,89
+            <span class="block text-xs font-normal text-stone-500 dark:text-stone-400">(588 vs. 574 mm/anno)</span>
+          </dd>
+        </div>
+        <div class="rounded-md border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950/60 p-4">
+          <dt class="text-xs font-medium text-stone-500 dark:text-stone-400">
+            Robustezza Multi-Modello
+          </dt>
+          <dd class="mt-1 text-lg font-semibold text-stone-900 dark:text-stone-50">
+            5 configurazioni
+            <span class="block text-xs font-normal text-stone-500 dark:text-stone-400">calibrate indipendenti</span>
+          </dd>
+        </div>
+      </dl>
+
+      <div>
+        <a href="/it/crati-twin/technical-report/" class="btn-primary">
+          Leggi il Rapporto Tecnico (Calibrazione, Validazione e Metodi) →
+        </a>
+      </div>
+    </section>
+
+    <!-- 4. Schede Operative per gli Stakeholder -->
+    <section class="mt-12" aria-labelledby="briefings-heading">
+      <h2 id="briefings-heading" class="section-title">Schede operative per il territorio</h2>
+      <div class="grid gap-4 md:grid-cols-3">
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-3">
+          <h3 class="font-serif text-lg font-semibold">Agricoltori e Consorzi di Bonifica</h3>
+          <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+            In scenari di riscaldamento moderato-severo, l’umidità del suolo estiva (Giu–Ago) si riduce tra il
+            <strong class="text-stone-900 dark:text-stone-100">14% e il 34%</strong>, con i deficit più acuti nella
+            bassa valle del Crati e nella Piana di Sibari.
+          </p>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-stone-600 dark:text-stone-400 max-w-none">
+            <li>Accelerare il passaggio a reti irrigue in pressione e irrigazione guidata dall’umidità del suolo prima dell’estate.</li>
+            <li>Nelle zone a <em>Tutela Falda</em>, frazionare azoto e diserbanti mobili lontano dalle piogge autunnali.</li>
+            <li>Nelle zone <em>Fasce Tampone &amp; Erosione</em>, mantenere l’inerbimento permanente dell’interfila in oliveti e frutteti.</li>
+          </ul>
+        </article>
+
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-3">
+          <h3 class="font-serif text-lg font-semibold">Sindaci e Gestori Idrici</h3>
+          <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+            La ricarica rinnovabile delle falde cala tra il <strong class="text-stone-900 dark:text-stone-100">19% e il 52%</strong>
+            negli scenari di riscaldamento, mentre gli inverni più piovosi non compensano la domanda idropotabile estiva.
+          </p>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-stone-600 dark:text-stone-400 max-w-none">
+            <li>Utilizzare la vista <em>Impatto sul Territorio</em> per individuare i comuni con rischio Critico (&gt; 40% di deficit) e attivare piani siccità.</li>
+            <li>Tutelare le aree di ricarica di sorgenti e pozzi nei sottobacini a <em>Rischio Lisciviazione</em> e <em>Rischio Combinato</em>.</li>
+            <li>Dare priorità alla riduzione delle perdite idriche di rete nei centri di fondovalle esposti a siccità pluriennale.</li>
+          </ul>
+        </article>
+
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-3">
+          <h3 class="font-serif text-lg font-semibold">ARPACAL e Regione Calabria</h3>
+          <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+            Cinque configurazioni calibrate indipendenti concordano sull’<strong class="text-stone-900 dark:text-stone-100">86% del bacino</strong>
+            (240 sottobacini su 278), offrendo una base solida per la Direttiva Quadro Acque e l’indirizzamento degli eco-schemi PAC.
+          </p>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-stone-600 dark:text-stone-400 max-w-none">
+            <li>Concentrare gli incentivi agro-ambientali sui <strong class="text-stone-900 dark:text-stone-100">110 sottobacini a Rischio Combinato</strong> dove si sovrappongono falda e superficie.</li>
+            <li>Integrare l’effetto di risparmio idrico della CO₂ nei bilanci di pianificazione idrica di lungo periodo.</li>
+            <li>Affiancare le mappe di vulnerabilità intrinseca ai registri aziendali dei trattamenti per il monitoraggio operativo.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Guida alla lettura e ambito d'uso -->
+    <section class="mt-12 mb-16 pt-8 border-t border-stone-200 dark:border-stone-800 space-y-4 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300">
+      <h2 class="section-title">Come leggere il Digital Twin</h2>
+      <p class="max-w-none">
+        Il Digital Twin del Bacino del Fiume Crati è pensato per supportare agricoltori, consorzi di bonifica,
+        amministrazioni comunali ed enti regionali nella lettura integrata della risorsa idrica e della qualità delle acque.
+      </p>
+      <ul class="list-disc pl-5 space-y-2 max-w-none">
+        <li>
+          <strong class="text-stone-900 dark:text-stone-100">Disponibilità Idrica Futura:</strong> Confronta cinque scenari climatici —
+          dal riscaldamento moderato alla siccità pluriennale estrema e allo shift stagionale — su 278 sottobacini.
+          Attiva l’<strong class="text-stone-900 dark:text-stone-100">Effetto Risparmio Idrico della CO₂</strong> per isolare la risposta
+          fisiologica della vegetazione, oppure passa tra <strong class="text-stone-900 dark:text-stone-100">Impatto sul Territorio</strong>
+          e <strong class="text-stone-900 dark:text-stone-100">Metriche Scientifiche</strong>.
+        </li>
+        <li>
+          <strong class="text-stone-900 dark:text-stone-100">Rischio Inquinamento Agricolo:</strong> Distingue i sottobacini naturalmente
+          più esposti a <strong class="text-stone-900 dark:text-stone-100">lisciviazione in falda</strong> (composti mobili come nitrati e diserbanti solubili)
+          da quelli più esposti a <strong class="text-stone-900 dark:text-stone-100">ruscellamento superficiale</strong> (composti adsorbiti come rame e sedimenti),
+          associando buone pratiche mirate e un indice di accordo tra i 5 modelli.
+        </li>
+      </ul>
+      <p class="text-sm italic text-stone-500 dark:text-stone-400 max-w-none">
+        Nota d’ambito: questa piattaforma è progettata per la pianificazione del bilancio idrico stagionale, la gestione
+        della siccità e lo screening della vulnerabilità territoriale. Non è un sistema di allerta precoce per piene lampo
+        orarie, e le mappe agrochimiche descrivono la vulnerabilità intrinseca relativa, non concentrazioni reali misurate.
+      </p>
+    </section>
+  </Container>
+
+  <script>
+    import { mountCratiTwin } from "../../components/islands/crati-twin/CratiTwinExplorer"
+    mountCratiTwin()
+  </script>
+</PageLayout>

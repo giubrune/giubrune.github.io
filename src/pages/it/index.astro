@@ -1,0 +1,178 @@
+---
+import { getCollection } from "astro:content"
+import PageLayout from "@layouts/PageLayout.astro"
+import Container from "@components/Container.astro"
+import PubItem from "@components/PubItem.astro"
+import ResearchMap from "@components/ResearchMap.astro"
+import SoilMoistureMap from "@components/SoilMoistureMap.astro"
+import SocialLinks from "@components/SocialLinks.astro"
+import { SITE } from "@consts"
+import { publications } from "@lib/publications"
+import { researchFields } from "@data/cv"
+import { formatDate } from "@lib/utils"
+
+const selected = publications.filter((p) => p.selected)
+const software = (await getCollection("software")).filter((s) => !s.data.draft).sort((a, b) => a.data.order - b.data.order)
+const news = (await getCollection("news")).filter((n) => !n.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3)
+
+const descIt =
+  "Giuseppe Brunetti, Professore Associato presso l'Università della Calabria. Idrologia della zona insatura, modellazione numerica di flusso e trasporto nei mezzi porosi, inferenza bayesiana e sviluppo HYDRUS."
+---
+
+<PageLayout title={SITE.TITLE} description={descIt}>
+  <!-- Hero -->
+  <section class="pt-28 sm:pt-32 pb-12 border-b border-stone-200 dark:border-stone-800 bg-gradient-to-b from-accent-50/70 to-transparent dark:from-accent-900/20">
+    <Container size="wide">
+      <div class="flex flex-col-reverse sm:flex-row sm:items-center gap-8">
+        <div class="flex-1">
+          <p class="eyebrow">Professore Associato · Università della Calabria</p>
+          <h1 class="mt-2 font-serif text-4xl sm:text-5xl font-semibold tracking-tight">{SITE.AUTHOR}</h1>
+          <p class="mt-4 text-lg leading-relaxed text-stone-600 dark:text-stone-400 max-w-3xl">
+            Studio il movimento di acqua, calore e soluti nella <strong class="font-semibold text-stone-800 dark:text-stone-200">zona insatura</strong>,
+            sviluppo modelli numerici fisicamente basati e utilizzo l’inferenza bayesiana per capire quale informazione i dati sperimentali
+            racchiudono davvero. Contribuisco inoltre allo sviluppo dei moduli del pacchetto software
+            <strong class="font-semibold text-stone-800 dark:text-stone-200">HYDRUS</strong>.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <a href="/it/crati-twin/" class="btn-primary">Digital Twin del Crati</a>
+            <a href="/publications" class="btn">Pubblicazioni</a>
+            <a href="/software" class="btn">Software</a>
+          </div>
+        </div>
+        <img src="/photo.jpg" alt="Ritratto di Giuseppe Brunetti" width="176" height="176" loading="eager" decoding="async"
+          class="shrink-0 size-36 sm:size-44 rounded-full object-cover ring-4 ring-white dark:ring-stone-900 shadow-sm" />
+      </div>
+    </Container>
+  </section>
+
+  <Container size="wide">
+    <!-- Chi sono -->
+    <section class="mt-12 grid gap-10 md:grid-cols-[1fr_18rem] lg:gap-14">
+      <div>
+        <h2 class="section-title">Profilo</h2>
+        <div class="space-y-4 leading-relaxed">
+          <p>
+            Sono Professore Associato presso il Dipartimento di Ingegneria Civile dell’Università della Calabria (Rende).
+            La mia attività di ricerca si fonda sulla fisica del suolo e sull’idrologia della zona insatura, spaziando dai tetti verdi
+            e dalle pavimentazioni permeabili ai versanti agricoli, alla ricarica controllata degli acquiferi e all’assorbimento di
+            contaminanti da parte delle piante.
+          </p>
+          <p>
+            Un tema centrale del mio lavoro è valutare la complessità ottimale dei modelli idrologici e il contenuto informativo
+            dei dati disponibili tramite calibrazione bayesiana, selezione dei modelli, ottimizzazione globale e analisi d’incertezza.
+          </p>
+          <p>
+            Prima di rientrare all’Università della Calabria nel 2023 grazie al programma “Rita Levi Montalcini”, sono stato
+            Assistant Professor e Senior Research Scientist presso l’Institute of Soil Physics and Rural Water Management della
+            BOKU University di Vienna, dopo esperienze post-dottorato presso UC Davis, la Czech University of Life Sciences di Praga
+            e l’Università di Brescia. Sono Associate Editor di <em>Journal of Hydrology</em>, <em>Vadose Zone Journal</em> e
+            <em>Soil Science Society of America Journal</em>.
+          </p>
+        </div>
+      </div>
+      <aside class="space-y-6">
+        <div>
+          <h2 class="eyebrow mb-3">Contatti e profili</h2>
+          <SocialLinks variant="list" class="[&_span.w-28]:hidden" />
+        </div>
+        <SoilMoistureMap compact />
+      </aside>
+    </section>
+
+    <!-- Scheda in evidenza: Digital Twin del Bacino del Fiume Crati -->
+    <section class="mt-14">
+      <div class="card border-l-4 border-l-accent-700 dark:border-l-accent-400 grid gap-6 md:grid-cols-[18rem_1fr] items-center">
+        <a href="/it/crati-twin/" class="block rounded-md border border-stone-200 dark:border-stone-800 overflow-hidden bg-stone-50 dark:bg-stone-950">
+          <img
+            src="/data/crati-twin/crati-twin-infographic.jpg"
+            alt="Digital Twin del Bacino del Fiume Crati"
+            class="block w-full h-auto"
+            loading="lazy"
+          />
+        </a>
+        <div class="space-y-2.5">
+          <p class="eyebrow">Digital Twin Interattivo · Calabria</p>
+          <h2 class="font-serif text-2xl font-semibold text-stone-900 dark:text-stone-50">
+            Digital Twin del Bacino del Fiume Crati
+          </h2>
+          <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+            Esplora come il cambiamento climatico, la siccità pluriennale e le pratiche agricole influenzano la disponibilità
+            idrica e la qualità delle acque nei 278 sottobacini del principale bacino idrografico della Calabria.
+          </p>
+          <div class="pt-1 flex flex-wrap gap-2">
+            <a href="/it/crati-twin/" class="btn-primary">Apri il Digital Twin →</a>
+            <a href="/it/crati-twin/technical-report/" class="btn">Rapporto Tecnico</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notizie -->
+    <section class="mt-14">
+      <div class="flex items-baseline justify-between section-title">
+        <h2 class="font-serif">Notizie</h2>
+        <a href="/news" class="text-sm font-sans font-normal link no-underline">Tutte le notizie →</a>
+      </div>
+      <ul class="divide-y divide-stone-200 dark:divide-stone-800">
+        {news.map((n) => (
+          <li class="py-3 flex flex-col sm:flex-row sm:gap-6">
+            <time class="text-sm text-stone-500 sm:w-32 shrink-0" datetime={n.data.date.toISOString()}>{formatDate(n.data.date, "month")}</time>
+            <a href={`/news/${n.id}`} class="hover:text-accent-700 dark:hover:text-accent-300">
+              <span class="font-medium text-stone-900 dark:text-stone-100">{n.data.title}</span>
+              <span class="block text-sm text-stone-600 dark:text-stone-400">{n.data.summary}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Linee di ricerca -->
+    <section class="mt-14">
+      <div class="flex items-baseline justify-between section-title">
+        <h2 class="font-serif">Linee di ricerca</h2>
+        <a href="/it/research/" class="text-sm font-sans font-normal link no-underline">Approfondisci →</a>
+      </div>
+      <div class="grid gap-4 md:grid-cols-3">
+        {researchFields.map((f) => (
+          <a href={`/publications?topic=${f.topic}`} class="card hover:border-accent-400 dark:hover:border-accent-600 transition-colors group">
+            <h3 class="font-serif text-lg font-semibold group-hover:text-accent-700 dark:group-hover:text-accent-300">{f.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-400">{f.text}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Mappa della ricerca -->
+    <section class="mt-14">
+      <h2 class="section-title">Dove nasce la ricerca</h2>
+      <ResearchMap />
+    </section>
+
+    <!-- Pubblicazioni selezionate -->
+    <section class="mt-14">
+      <div class="flex items-baseline justify-between section-title">
+        <h2 class="font-serif">Pubblicazioni selezionate</h2>
+        <a href="/publications" class="text-sm font-sans font-normal link no-underline">Tutte le pubblicazioni →</a>
+      </div>
+      <ul>{selected.map((p) => <PubItem pub={p} showTopics={false} />)}</ul>
+    </section>
+
+    <!-- Software -->
+    <section class="mt-14">
+      <div class="flex items-baseline justify-between section-title">
+        <h2 class="font-serif">Software</h2>
+        <a href="/software" class="text-sm font-sans font-normal link no-underline">Dettagli →</a>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        {software.map((s) => (
+          <a href={`/software/${s.id}`} class="card !p-4 hover:border-accent-400 dark:hover:border-accent-600 transition-colors group">
+            <div class="eyebrow !text-stone-500">{s.data.kind}</div>
+            <div class="mt-1 font-serif font-semibold text-stone-900 dark:text-stone-100 group-hover:text-accent-700 dark:group-hover:text-accent-300">{s.data.title}</div>
+            <div class="mt-1 text-sm text-stone-600 dark:text-stone-400">{s.data.summary}</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  </Container>
+</PageLayout>

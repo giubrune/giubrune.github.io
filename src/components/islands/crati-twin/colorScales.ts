@@ -1,26 +1,48 @@
 import type { PathwayClass } from '../../../lib/crati-twin-types';
 
-export const LANDUSE_LABELS: Record<string, string> = {
-  frsd: 'Deciduous forest',
-  frse: 'Evergreen forest',
-  frst: 'Mixed forest',
-  oliv: 'Olive groves',
-  orcd: 'Orchards',
-  grap: 'Vineyards',
-  agrl: 'Arable / generic agriculture',
-  agrr: 'Row crops',
-  past: 'Pasture',
-  rnge: 'Rangeland / grassland',
-  rngb: 'Mediterranean shrubland',
-  bsvg: 'Sparse vegetation / bare soil',
-  wetw: 'Wetlands',
-  urml: 'Low-density urban',
-  urhd: 'High-density urban',
-  uidu: 'Industrial / commercial',
+export type TwinLocale = 'en' | 'it';
+
+const LANDUSE_LABELS: Record<TwinLocale, Record<string, string>> = {
+  en: {
+    frsd: 'Deciduous forest',
+    frse: 'Evergreen forest',
+    frst: 'Mixed forest',
+    oliv: 'Olive groves',
+    orcd: 'Orchards',
+    grap: 'Vineyards',
+    agrl: 'Arable / generic agriculture',
+    agrr: 'Row crops',
+    past: 'Pasture',
+    rnge: 'Rangeland / grassland',
+    rngb: 'Mediterranean shrubland',
+    bsvg: 'Sparse vegetation / bare soil',
+    wetw: 'Wetlands',
+    urml: 'Low-density urban',
+    urhd: 'High-density urban',
+    uidu: 'Industrial / commercial',
+  },
+  it: {
+    frsd: 'Bosco di latifoglie',
+    frse: 'Bosco sempreverde',
+    frst: 'Bosco misto',
+    oliv: 'Oliveti',
+    orcd: 'Frutteti',
+    grap: 'Vigneti',
+    agrl: 'Seminativi',
+    agrr: 'Colture a filari',
+    past: 'Pascoli',
+    rnge: 'Praterie e pascoli naturali',
+    rngb: 'Macchia mediterranea',
+    bsvg: 'Vegetazione rada / suolo nudo',
+    wetw: 'Zone umide',
+    urml: 'Urbano a bassa densità',
+    urhd: 'Urbano ad alta densità',
+    uidu: 'Aree industriali e commerciali',
+  },
 };
 
-export function formatLanduse(code: string): string {
-  return LANDUSE_LABELS[code.toLowerCase()] ?? code;
+export function formatLanduse(code: string, locale: TwinLocale = 'en'): string {
+  return LANDUSE_LABELS[locale][code.toLowerCase()] ?? code;
 }
 
 /** Diverging RdBu color for climate delta % (negative = dry/red, positive = wet/blue). */
@@ -58,7 +80,7 @@ export function co2BufferColor(pp: number, limit = 18): string {
   return interpStops(t < 0 ? stopsNeg : stopsPos, Math.abs(t));
 }
 
-/** Sequential YlGnBu for mobile subsurface leaching (0 to 100 g/ha/yr). */
+/** Sequential YlGnBu for mobile subsurface leaching (0 to 95 g/ha/yr). */
 export function leachingColor(gha: number): string {
   const t = Math.max(0, Math.min(1, gha / 95));
   return interpStops(
@@ -73,7 +95,7 @@ export function leachingColor(gha: number): string {
   );
 }
 
-/** Sequential YlOrRd for sorbed surface wash-off (0 to 25 g/ha/yr). */
+/** Sequential YlOrRd for sorbed surface wash-off (0 to 22 g/ha/yr). */
 export function washoffColor(gha: number): string {
   const t = Math.max(0, Math.min(1, gha / 22));
   return interpStops(
@@ -104,49 +126,96 @@ export const AGREEMENT_COLORS: Record<number, string> = {
   5: '#08519c',
 };
 
+export function pathwayDisplayName(cls: PathwayClass, locale: TwinLocale): string {
+  if (locale === 'it') {
+    const map: Record<PathwayClass, string> = {
+      'Leaching-Dominated': 'Rischio Lisciviazione in Falda (es. Nitrati)',
+      'Wash-Off-Dominated': 'Rischio Ruscellamento Superficiale (es. Rame e Sedimenti)',
+      'Dual-Risk': 'Rischio Combinato (Falda + Superficie)',
+      'Low-Export': 'Basso Trasporto Intrinseco',
+    };
+    return map[cls];
+  }
+  return cls;
+}
+
 export interface StakeholderClimateRisk {
-  tier: 'Low' | 'Moderate' | 'High' | 'Critical';
+  tier: string;
   label: string;
   color: string;
   guidance: string;
 }
 
-/** Translate climate delta % (water yield, recharge, or JJA soil water) into community water-supply risk tiers. */
-export function climateStakeholderRisk(deltaPct: number): StakeholderClimateRisk {
+export function climateStakeholderRisk(
+  deltaPct: number,
+  locale: TwinLocale = 'en',
+): StakeholderClimateRisk {
   if (deltaPct <= -40) {
-    return {
-      tier: 'Critical',
-      label: 'Critical supply deficit risk',
-      color: '#9e1f2c',
-      guidance:
-        'Severe reduction in renewable water availability (> 40% loss). Requires structural storage upgrades, drought allocation triggers, and deficit-irrigation conversion.',
-    };
+    return locale === 'it'
+      ? {
+          tier: 'Critico',
+          label: 'Rischio critico di deficit idrico',
+          color: '#9e1f2c',
+          guidance:
+            'Forte riduzione della risorsa idrica rinnovabile (> 40% di perdita). Richiede potenziamento degli invasi, soglie di allerta siccità e conversione verso irrigazione deficitaria.',
+        }
+      : {
+          tier: 'Critical',
+          label: 'Critical supply deficit risk',
+          color: '#9e1f2c',
+          guidance:
+            'Severe reduction in renewable water availability (> 40% loss). Requires structural storage upgrades, drought allocation triggers, and deficit-irrigation conversion.',
+        };
   }
   if (deltaPct <= -20) {
-    return {
-      tier: 'High',
-      label: 'High supply deficit risk',
-      color: '#d96b38',
-      guidance:
-        'Substantial seasonal squeeze (20–40% loss). Prioritize pressurized distribution leak repair, soil-moisture-scheduled irrigation, and dry-season reservoir rules.',
-    };
+    return locale === 'it'
+      ? {
+          tier: 'Elevato',
+          label: 'Rischio elevato di deficit idrico',
+          color: '#d96b38',
+          guidance:
+            'Pressione stagionale marcata (perdita del 20–40%). Priorità a riduzione delle perdite di rete, irrigazione guidata da sensori di umidità del suolo e gestione prudente delle riserve estive.',
+        }
+      : {
+          tier: 'High',
+          label: 'High supply deficit risk',
+          color: '#d96b38',
+          guidance:
+            'Substantial seasonal squeeze (20–40% loss). Prioritize pressurized distribution leak repair, soil-moisture-scheduled irrigation, and dry-season reservoir rules.',
+        };
   }
   if (deltaPct <= -5) {
-    return {
-      tier: 'Moderate',
-      label: 'Moderate supply deficit risk',
-      color: '#d9a441',
-      guidance:
-        'Noticeable drying trend (5–20% loss). Support cover cropping, mulch retention, and voluntary irrigation efficiency incentives.',
-    };
+    return locale === 'it'
+      ? {
+          tier: 'Moderato',
+          label: 'Rischio moderato di deficit idrico',
+          color: '#d9a441',
+          guidance:
+            'Tendenza apprezzabile all’inaridimento (perdita del 5–20%). Favorire inerbimenti, pacciamatura dei residui colturali e incentivi all’efficienza irrigua.',
+        }
+      : {
+          tier: 'Moderate',
+          label: 'Moderate supply deficit risk',
+          color: '#d9a441',
+          guidance:
+            'Noticeable drying trend (5–20% loss). Support cover cropping, mulch retention, and voluntary irrigation efficiency incentives.',
+        };
   }
-  return {
-    tier: 'Low',
-    label: 'Low supply deficit risk',
-    color: '#3f7d63',
-    guidance:
-      'Near-baseline or buffered water balance (< 5% loss or slight winter/CO₂ buffering). Maintain baseline monitoring and protect headwater retention.',
-  };
+  return locale === 'it'
+    ? {
+        tier: 'Basso',
+        label: 'Rischio basso di deficit idrico',
+        color: '#3f7d63',
+        guidance:
+          'Bilancio idrico vicino ai valori attuali o parzialmente tamponato (< 5% di perdita). Mantenere il monitoraggio ordinario e tutelare la capacità di ritenzione dei bacini montani.',
+      }
+    : {
+        tier: 'Low',
+        label: 'Low supply deficit risk',
+        color: '#3f7d63',
+        guidance:
+          'Near-baseline or buffered water balance (< 5% loss or slight winter/CO₂ buffering). Maintain baseline monitoring and protect headwater retention.',
+      };
 }
 
 export interface StakeholderActionZone {
@@ -157,7 +226,7 @@ export interface StakeholderActionZone {
   bmps: string[];
 }
 
-export const STAKEHOLDER_ACTION_ZONES: Record<PathwayClass, StakeholderActionZone> = {
+const ACTION_ZONES_EN: Record<PathwayClass, StakeholderActionZone> = {
   'Leaching-Dominated': {
     zone: 'Groundwater Nitrate & Solute Protection Zone',
     shortLabel: 'Groundwater Protection',
@@ -206,6 +275,63 @@ export const STAKEHOLDER_ACTION_ZONES: Record<PathwayClass, StakeholderActionZon
     ],
   },
 };
+
+const ACTION_ZONES_IT: Record<PathwayClass, StakeholderActionZone> = {
+  'Leaching-Dominated': {
+    zone: 'Zona di Tutela delle Falde (Lisciviazione, es. Nitrati)',
+    shortLabel: 'Tutela Falda (Nitrati)',
+    color: '#2b6a8c',
+    summary:
+      'Elevata percolazione profonda e deflusso sub-superficiale trasportano rapidamente i composti mobili verso le falde e i corsi d’acqua.',
+    bmps: [
+      'Frazionare le concimazioni azotate e privilegiare formulazioni a lento rilascio sincronizzate con l’assorbimento colturale.',
+      'Evitare trattamenti autunnali con diserbanti mobili prima delle piogge intense su suoli permeabili o in pendenza.',
+      'Adottare colture di copertura invernali (cover crops) per trattenere i soluti residui prima della ricarica di falda.',
+    ],
+  },
+  'Wash-Off-Dominated': {
+    zone: 'Zona Prioritaria per Fasce Tampone e Controllo Erosione',
+    shortLabel: 'Fasce Tampone & Erosione',
+    color: '#c45b33',
+    summary:
+      'Ruscellamento superficiale ed erosione idrica guidano il trasporto verso il reticolo idrografico dei composti adsorbiti al suolo (es. rame e sedimenti).',
+    bmps: [
+      'Realizzare fasce tampone inerbite (5–10 m) lungo impluvi, fossi e aste fluviali.',
+      'Adottare lavorazioni a girapoggio e inerbimento permanente dell’interfila in oliveti e frutteti collinari.',
+      'Mantenere residui colturali in superficie per contenere il dilavamento durante i nubifragi autunnali.',
+    ],
+  },
+  'Dual-Risk': {
+    zone: 'Zona Prioritaria Combinata (Falda + Superficie)',
+    shortLabel: 'Rischio Combinato',
+    color: '#7b3294',
+    summary:
+      'Sia la lisciviazione profonda sia il ruscellamento superficiale superano la mediana di bacino: area a massima vulnerabilità intrinseca.',
+    bmps: [
+      'Integrare fasce tampone vegetate a bordo campo con dosaggi frazionati e agricoltura di precisione.',
+      'Concentrare qui gli eco-schemi PAC e le misure agro-ambientali per la difesa integrata a basso impatto.',
+      'Preservare terrazzamenti, sistemazioni idraulico-agrarie e coperture erbacee permanenti sui versanti.',
+    ],
+  },
+  'Low-Export': {
+    zone: 'Zona a Basso Trasporto Intrinseco',
+    shortLabel: 'Basso Trasporto',
+    color: '#cfc9b8',
+    summary:
+      'Flussi di ruscellamento e percolazione più contenuti limitano il trasporto potenziale rispetto al resto del bacino del Crati.',
+    bmps: [
+      'Applicare le buone pratiche agricole ordinarie (BCAA) e il rispetto rigoroso delle dosi di etichetta.',
+      'Concentrare gli investimenti sull’efficienza irrigua e sulla resilienza alla siccità nei fondovalle.',
+    ],
+  },
+};
+
+export function getStakeholderActionZone(
+  cls: PathwayClass,
+  locale: TwinLocale = 'en',
+): StakeholderActionZone {
+  return locale === 'it' ? ACTION_ZONES_IT[cls] : ACTION_ZONES_EN[cls];
+}
 
 function interpStops(stops: number[][], t: number): string {
   const clamped = Math.max(0, Math.min(1, t));

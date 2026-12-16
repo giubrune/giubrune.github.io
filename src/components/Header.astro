@@ -1,41 +1,82 @@
 ---
-import { SITE, LINKS } from "@consts"
+import { SITE } from "@consts"
 import { cn } from "@lib/utils"
 import Container from "@components/Container.astro"
+import { CHROME_TEXT, getLocale, getNavLinks, stripLocalePath, switchLocaleHref } from "../i18n/utils"
+
 const { pathname } = Astro.url
-const section = "/" + (pathname.match(/[^/]+/g)?.[0] ?? "")
+const locale = getLocale(Astro.url)
+const chrome = CHROME_TEXT[locale]
+const links = getNavLinks(locale)
+const basePath = stripLocalePath(pathname)
+const section = "/" + (basePath.match(/[^/]+/g)?.[0] ?? "")
+const enHref = switchLocaleHref(pathname, "en")
+const itHref = switchLocaleHref(pathname, "it")
+const homeHref = locale === "it" ? "/it/" : "/"
 const iconBtn = "flex size-9 rounded-md p-2 items-center justify-center stroke-current text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors"
 ---
 
 <header id="header" class="fixed top-0 inset-x-0 h-16 z-50 border-b border-transparent">
   <Container size="xl" class="h-full">
-    <div class="h-full flex items-center justify-between gap-6">
-      <a href="/" class="flex items-center gap-2.5 shrink-0 group">
+    <div class="h-full flex items-center justify-between gap-3 sm:gap-6">
+      <a href={homeHref} class="flex items-center gap-2.5 shrink-0 group">
         <span class="grid place-items-center size-8 rounded-md bg-accent-700 dark:bg-accent-400 text-white dark:text-stone-950 font-serif font-semibold text-sm">GB</span>
-        <span class="font-serif font-semibold text-lg text-stone-900 dark:text-stone-50 group-hover:text-accent-700 dark:group-hover:text-accent-300 transition-colors">{SITE.TITLE}</span>
+        <span class="font-serif font-semibold text-base sm:text-lg text-stone-900 dark:text-stone-50 group-hover:text-accent-700 dark:group-hover:text-accent-300 transition-colors">{SITE.TITLE}</span>
       </a>
 
       <nav class="hidden lg:flex items-center gap-1 text-sm" aria-label="Main">
-        {LINKS.map((LINK) => (
-          <a href={LINK.HREF} aria-current={section === LINK.HREF ? "page" : undefined}
+        {links.map((LINK) => (
+          <a href={LINK.href} aria-current={section === LINK.matchKey ? "page" : undefined}
             class={cn("px-3 py-1.5 rounded-md transition-colors",
-              section === LINK.HREF
+              section === LINK.matchKey
                 ? "text-accent-800 dark:text-accent-200 bg-accent-100/70 dark:bg-accent-900/50 font-medium"
                 : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-200/60 dark:hover:bg-stone-800")}>
-            {LINK.TEXT}
+            {LINK.text}
           </a>
         ))}
       </nav>
 
       <div class="flex items-center gap-1">
-        <a href="/search" aria-label="Search" class={cn(iconBtn, "hidden lg:flex")}>
+        <nav
+          aria-label={chrome.langLabel}
+          class="inline-flex items-center rounded-md border border-stone-300 dark:border-stone-700 bg-stone-100/80 dark:bg-stone-900/80 p-0.5 text-xs font-medium"
+        >
+          <a
+            href={enHref}
+            lang="en"
+            aria-current={locale === "en" ? "page" : undefined}
+            class={cn(
+              "px-2 py-1 rounded transition-colors",
+              locale === "en"
+                ? "bg-accent-700 text-white dark:bg-accent-400 dark:text-stone-950 font-semibold"
+                : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
+            )}
+          >
+            EN
+          </a>
+          <a
+            href={itHref}
+            lang="it"
+            aria-current={locale === "it" ? "page" : undefined}
+            class={cn(
+              "px-2 py-1 rounded transition-colors",
+              locale === "it"
+                ? "bg-accent-700 text-white dark:bg-accent-400 dark:text-stone-950 font-semibold"
+                : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
+            )}
+          >
+            IT
+          </a>
+        </nav>
+
+        <a href="/search" aria-label={chrome.search} class={cn(iconBtn, "hidden lg:flex")}>
           <svg class="size-full"><use href="/ui.svg#search"></use></svg>
         </a>
-        <button id="header-theme-button" aria-label="Toggle light and dark theme" class={cn(iconBtn, "hidden lg:flex")}>
+        <button id="header-theme-button" aria-label={chrome.toggleTheme} class={cn(iconBtn, "hidden lg:flex")}>
           <svg class="size-full block dark:hidden"><use href="/ui.svg#sun"></use></svg>
           <svg class="size-full hidden dark:block"><use href="/ui.svg#moon"></use></svg>
         </button>
-        <button id="header-drawer-button" aria-label="Open menu" class={cn(iconBtn, "lg:hidden")}>
+        <button id="header-drawer-button" aria-label={chrome.openMenu} class={cn(iconBtn, "lg:hidden")}>
           <svg id="drawer-open" class="size-full"><use href="/ui.svg#menu"></use></svg>
           <svg id="drawer-close" class="size-full"><use href="/ui.svg#x"></use></svg>
         </button>

@@ -2,6 +2,10 @@
 import { SITE } from "@consts"
 import Container from "@components/Container.astro"
 import SocialLinks from "@components/SocialLinks.astro"
+import { CHROME_TEXT, getLocale } from "../i18n/utils"
+
+const locale = getLocale(Astro.url)
+const chrome = CHROME_TEXT[locale]
 const year = new Date().getFullYear()
 ---
 
@@ -10,15 +14,15 @@ const year = new Date().getFullYear()
     <div class="py-8 flex flex-col sm:flex-row gap-6 sm:items-center justify-between">
       <div class="text-sm">
         <div class="font-serif font-semibold text-stone-900 dark:text-stone-100">{SITE.AUTHOR}</div>
-        <div class="text-stone-500 dark:text-stone-400">{SITE.AFFILIATION}<br/>Rende, Italy</div>
+        <div class="text-stone-500 dark:text-stone-400">{chrome.affiliation}<br/>{chrome.place}</div>
       </div>
       <SocialLinks />
     </div>
     <div class="pb-8 text-xs text-stone-500 dark:text-stone-500 flex flex-wrap gap-x-4 gap-y-1">
       <span>&copy; {year} {SITE.AUTHOR}</span>
-      <a href="/legal/privacy" class="hover:text-stone-800 dark:hover:text-stone-300">Privacy</a>
+      <a href="/legal/privacy" class="hover:text-stone-800 dark:hover:text-stone-300">{chrome.privacy}</a>
       <a href="/rss.xml" class="hover:text-stone-800 dark:hover:text-stone-300">RSS</a>
-      <span>Built with Astro</span>
+      <span>{chrome.builtWith}</span>
     </div>
   </Container>
 </footer>

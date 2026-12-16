@@ -1,23 +1,29 @@
 ---
-import { LINKS } from "@consts"
 import { cn } from "@lib/utils"
+import { CHROME_TEXT, getLocale, getNavLinks, stripLocalePath } from "../i18n/utils"
+
 const { pathname } = Astro.url
-const section = "/" + (pathname.match(/[^/]+/g)?.[0] ?? "")
+const locale = getLocale(Astro.url)
+const chrome = CHROME_TEXT[locale]
+const links = getNavLinks(locale)
+const basePath = stripLocalePath(pathname)
+const section = "/" + (basePath.match(/[^/]+/g)?.[0] ?? "")
+const homeHref = locale === "it" ? "/it/" : "/"
 ---
 
 <div id="drawer" class="fixed inset-0 h-0 z-40 overflow-hidden flex flex-col items-center justify-center lg:hidden bg-stone-50 dark:bg-stone-950 transition-[height] duration-300 ease-in-out">
   <nav class="flex flex-col items-center gap-1 text-lg" aria-label="Mobile">
-    {[{ TEXT: "Home", HREF: "/" }, ...LINKS, { TEXT: "Search", HREF: "/search" }].map((LINK) => (
-      <a href={LINK.HREF} class={cn("px-4 py-1.5 rounded-md font-serif",
-        section === LINK.HREF ? "text-accent-700 dark:text-accent-300 font-semibold" : "text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white")}>
-        {LINK.TEXT}
+    {[{ text: chrome.home, href: homeHref, matchKey: "/" }, ...links, { text: chrome.search, href: "/search", matchKey: "/search" }].map((LINK) => (
+      <a href={LINK.href} class={cn("px-4 py-1.5 rounded-md font-serif",
+        section === LINK.matchKey ? "text-accent-700 dark:text-accent-300 font-semibold" : "text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white")}>
+        {LINK.text}
       </a>
     ))}
   </nav>
-  <button id="drawer-theme-button" aria-label="Toggle light and dark theme" class="mt-6 btn">
+  <button id="drawer-theme-button" aria-label={chrome.toggleTheme} class="mt-6 btn">
     <svg class="size-4 stroke-current block dark:hidden"><use href="/ui.svg#sun"></use></svg>
     <svg class="size-4 stroke-current hidden dark:block"><use href="/ui.svg#moon"></use></svg>
-    Theme
+    {chrome.theme}
   </button>
 </div>
 
