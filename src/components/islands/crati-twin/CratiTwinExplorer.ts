@@ -285,12 +285,12 @@ const STRINGS: Record<TwinLocale, ExplorerStrings> = {
     managementLabel: 'Gestione:',
     co2Button: 'Effetto Risparmio Idrico della CO₂',
     co2Desc:
-      'Mostra in che misura la chiusura stomatica delle piante con CO₂ più elevata attenua le perdite idriche dello scenario severo (in punti percentuali).',
+      'Mostra quanto la chiusura stomatica delle piante con CO₂ più alta riesca ad attenuare le perdite idriche dello scenario severo (in punti percentuali).',
     irrButton: 'Includi Irrigazione Piana di Sibari (Aspersione / Goccia)',
     irrDesc:
-      'Irrigazione in pressione (~326 mm/anno, Mag–Set, eff = 0,85, nessun deflusso di coda) applicata ai 166 km² agricoli della Piana di Sibari (102 sottobacini).',
+      'Irrigazione in pressione (~326 mm/anno, mag–set, eff = 0,85, nessun deflusso di coda) sui 166 km² agricoli pianeggianti della Piana di Sibari (102 sottobacini).',
     vulnDesc:
-      'Indica la vulnerabilità naturale intrinseca di ciascun sottobacino a parità di carico unitario di riferimento (non misure chimiche in tempo reale).',
+      'Mostra la vulnerabilità naturale intrinseca di ogni sottobacino a parità di carico unitario di riferimento (non concentrazioni chimiche misurate in campo).',
     leachingShiftLabel: 'Variazione Lisciviazione vs. Non Irriguo',
     leachingShiftShort: 'Lisciviazione vs. non irriguo',
     outsideIrrFootprint: 'Fuori dal perimetro irriguo di Sibari (0%)',
@@ -308,24 +308,24 @@ const STRINGS: Record<TwinLocale, ExplorerStrings> = {
     },
     scenarios: {
       moderate_ssp245: {
-        label: 'Riscaldamento Moderato (+2 °C, −10% piogge)',
-        desc: 'Riscaldamento moderato (+2,0 °C) con il 10% di precipitazioni in meno sull’intero anno e concentrazione di CO₂ moderatamente più elevata.',
+        label: 'Riscaldamento moderato (+2 °C, −10% piogge)',
+        desc: 'Riscaldamento moderato (+2,0 °C) con il 10% di piogge in meno sull’anno e CO₂ moderatamente più alta.',
       },
       severe_ssp585: {
-        label: 'Riscaldamento Severo (+4 °C, −20% piogge)',
-        desc: 'Riscaldamento intenso (+4,0 °C) con il 20% di piogge in meno, includendo il parziale effetto di risparmio idrico della CO₂ sulle colture e sui boschi.',
+        label: 'Riscaldamento severo (+4 °C, −20% piogge)',
+        desc: 'Riscaldamento marcato (+4,0 °C) e 20% di piogge in meno, includendo il parziale risparmio idrico fogliare legato alla CO₂.',
       },
       severe_no_co2: {
-        label: 'Riscaldamento Severo senza Effetto CO₂',
-        desc: 'Stesso riscaldamento (+4,0 °C) e calo del 20% delle piogge, ma senza l’effetto fisiologico della CO₂: mostra la piena pressione fisica dell’inaridimento.',
+        label: 'Riscaldamento severo senza effetto CO₂',
+        desc: 'Stesso riscaldamento (+4,0 °C) e −20% di piogge, ma senza chiusura stomatica da CO₂: è il riferimento cautelativo.',
       },
       med_seasonal: {
-        label: 'Shift Stagionale (Inverni +10%, Estati −25%)',
-        desc: 'Clima più caldo tutto l’anno (+2,5 °C) con inverni più piovosi (+10% Dic–Feb) ed estati molto più secche (−25% Giu–Ago).',
+        label: 'Shift stagionale (inverni +10%, estati −25%)',
+        desc: 'Clima più caldo tutto l’anno (+2,5 °C), con inverni più piovosi (+10% dic–feb) ed estati molto più secche (−25% giu–ago).',
       },
       compound_drought: {
-        label: 'Siccità Pluriennale Estrema (+3 °C, −30% piogge)',
-        desc: 'Stress severo da siccità prolungata (+3,0 °C e −30% di precipitazioni annue) per testare la resilienza idrica del bacino.',
+        label: 'Siccità pluriennale estrema (+3 °C, −30% piogge)',
+        desc: 'Siccità prolungata (+3,0 °C e −30% di piogge annue) per verificare la tenuta idrica del bacino in condizioni estreme.',
       },
     },
     vulnLayers: {
@@ -342,11 +342,11 @@ const STRINGS: Record<TwinLocale, ExplorerStrings> = {
     drainingArea: 'Superficie sottesa',
     drawerEmptyTitle: 'Seleziona un sottobacino',
     drawerEmptyP1: (n) =>
-      `Clicca su uno dei <strong>${n} sottobacini</strong> sulla mappa per esplorare lo stress idrico locale, i percorsi di trasporto degli agrofarmaci e le buone pratiche consigliate.`,
+      `Clicca su uno dei <strong>${n} sottobacini</strong> sulla mappa per leggere lo stress idrico locale, i percorsi di trasporto degli agrofarmaci e le pratiche consigliate.`,
     drawerEmptyP2:
-      'Puoi anche cliccare sulle <strong>4 stazioni idrometriche</strong> per consultare la verifica rispetto alle osservazioni reali.',
+      'Puoi anche cliccare sulle <strong>4 stazioni idrometriche</strong> per vedere il confronto con le portate misurate.',
     drawerEmptyNote: (size) =>
-      `Ogni mappa sintetizza <strong>${size} configurazioni calibrate indipendenti</strong> per mostrare sia la stima centrale sia il grado di accordo tra i modelli.`,
+      `Ogni mappa riassume <strong>${size} configurazioni calibrate indipendenti</strong>: così vedi sia la mediana sia quanto i modelli concordano.`,
     zoneLabel: 'Area di bacino',
     zoneValue: (id) => `Zona #${id}`,
     areaLabel: 'Superficie',
@@ -383,7 +383,7 @@ const STRINGS: Record<TwinLocale, ExplorerStrings> = {
       ['Moderato (5–20% di perdita)', '#d9a441'],
       ['Basso (< 5% o stabile)', '#3f7d63'],
     ],
-    legendSciClimateTitle: (v) => `Variazione Previste (%) — ${v}`,
+    legendSciClimateTitle: (v) => `Variazione prevista (%) — ${v}`,
     legendActionZone: 'Zona d’Intervento Consigliata',
     legendDominantPathway: 'Percorso di Rischio Dominante',
     legendLeaching: 'Rischio Lisciviazione in Falda — Composti Mobili (g/ha/anno per 1 kg/ha/anno applicato)',
@@ -602,6 +602,7 @@ export class CratiTwinExplorer {
         this.root.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => {
           b.setAttribute('aria-selected', String(b.dataset.tab === this.tab));
         });
+        window.dispatchEvent(new CustomEvent('crati-twin:tab-change', { detail: { tab: this.tab } }));
         this.renderControls();
         this.renderKpis();
         this.updateMapStyles();
@@ -609,6 +610,8 @@ export class CratiTwinExplorer {
         this.renderDrawer();
       });
     });
+
+    window.dispatchEvent(new CustomEvent('crati-twin:tab-change', { detail: { tab: this.tab } }));
 
     this.root.querySelectorAll<HTMLButtonElement>('[data-perspective]').forEach((btn) => {
       btn.addEventListener('click', () => {

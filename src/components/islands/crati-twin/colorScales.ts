@@ -173,7 +173,7 @@ export function climateStakeholderRisk(
           label: 'Rischio critico di deficit idrico',
           color: '#9e1f2c',
           guidance:
-            'Forte riduzione della risorsa idrica rinnovabile (> 40% di perdita). Richiede potenziamento degli invasi, soglie di allerta siccità e conversione verso irrigazione deficitaria.',
+            'Calo drastico della risorsa idrica rinnovabile (> 40% di perdita). Servono invasi più flessibili, soglie chiare per la gestione della siccità e irrigazione deficitaria.',
         }
       : {
           tier: 'Critical',
@@ -190,7 +190,7 @@ export function climateStakeholderRisk(
           label: 'Rischio elevato di deficit idrico',
           color: '#d96b38',
           guidance:
-            'Pressione stagionale marcata (perdita del 20–40%). Priorità a riduzione delle perdite di rete, irrigazione guidata da sensori di umidità del suolo e gestione prudente delle riserve estive.',
+            'Stretta stagionale marcata (perdita del 20–40%). Priorità al recupero delle perdite di rete, all’irrigazione guidata da sensori e a una gestione prudente delle riserve estive.',
         }
       : {
           tier: 'High',
@@ -207,7 +207,7 @@ export function climateStakeholderRisk(
           label: 'Rischio moderato di deficit idrico',
           color: '#d9a441',
           guidance:
-            'Tendenza apprezzabile all’inaridimento (perdita del 5–20%). Favorire inerbimenti, pacciamatura dei residui colturali e incentivi all’efficienza irrigua.',
+            'Segnale chiaro di inaridimento (perdita del 5–20%). Utili inerbimenti, residui colturali in superficie per trattenere umidità e incentivi all’efficienza irrigua.',
         }
       : {
           tier: 'Moderate',
@@ -223,7 +223,7 @@ export function climateStakeholderRisk(
         label: 'Rischio basso di deficit idrico',
         color: '#3f7d63',
         guidance:
-          'Bilancio idrico vicino ai valori attuali o parzialmente tamponato (< 5% di perdita). Mantenere il monitoraggio ordinario e tutelare la capacità di ritenzione dei bacini montani.',
+          'Bilancio idrico vicino ai valori attuali o in parte compensato (< 5% di perdita). Mantenere il monitoraggio ordinario e tutelare la ricarica nei bacini montani.',
       }
     : {
         tier: 'Low',

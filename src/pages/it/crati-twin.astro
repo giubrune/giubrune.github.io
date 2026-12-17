@@ -20,10 +20,10 @@ const heroImg = hasItHero
 <PageLayout title={title} description={description} image={heroImg}>
   <section class="pt-28 sm:pt-32 pb-8 border-b border-stone-200 dark:border-stone-800 bg-gradient-to-b from-accent-50/60 to-transparent dark:from-accent-900/20">
     <Container size="wide">
-      <p class="eyebrow">Esploratore Idrologico Interattivo · Calabria</p>
+      <p class="eyebrow">Mappa Idrologica Interattiva · Calabria</p>
       <h1 class="page-heading mt-2">{title}</h1>
       <p class="mt-3 text-base sm:text-lg text-stone-600 dark:text-stone-400 max-w-none">
-        2.394 km² · 278 sottobacini · Stress idrico climatico e vulnerabilità intrinseca da agrofarmaci
+        2.394 km² · 278 sottobacini · Disponibilità idrica futura e vulnerabilità agli agrofarmaci
       </p>
     </Container>
   </section>
@@ -49,7 +49,7 @@ const heroImg = hasItHero
         <div class="p-4 sm:p-5 border-t border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-900/80 space-y-3">
           <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
             <p class="text-sm text-stone-600 dark:text-stone-400 max-w-none">
-              Scenari interattivi di bacino costruiti su 5 configurazioni calibrate indipendenti per 278 sottobacini.
+              Cinque modelli calibrati indipendenti del bacino del Crati, mappati su 278 sottobacini.
             </p>
             <a
               href={heroImg}
@@ -62,30 +62,35 @@ const heroImg = hasItHero
           </div>
           <details class="group">
             <summary class="cursor-pointer select-none text-sm font-semibold text-accent-700 dark:text-accent-300 hover:underline">
-              Leggi la Sintesi Esecutiva
+              Leggi la sintesi
             </summary>
             <div class="mt-3 pt-3 border-t border-stone-200 dark:border-stone-800 space-y-3 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300 max-w-none">
               <p class="max-w-none">
-                Il Digital Twin del Bacino del Fiume Crati trasforma un modello idrologico fisicamente basato,
-                calibrato su sette anni di misure idrometriche locali e osservazioni satellitari NASA, in una mappa
-                operativa per il principale bacino idrografico della Calabria.
+                Nel bacino del Crati (2.394 km²) gran parte dell’acqua che arriva al fiume non scorre mai in
+                superficie: i deflussi nei suoli di versante e nelle falde superficiali pesano circa quattro volte più
+                del ruscellamento diretto. Abbiamo costruito questa mappa interattiva a partire da un modello idrologico
+                fisicamente basato, verificato su sette anni di misure idrometriche ARPACAL e dati satellitari NASA, per
+                mostrare come cambia questo bilancio dalla Sila e dal Pollino fino alla Piana di Sibari.
               </p>
-              <ul class="list-disc pl-5 space-y-1.5 max-w-none">
-                <li>
-                  <strong class="text-stone-900 dark:text-stone-100">Disponibilità idrica futura:</strong> La risorsa idrica di bacino
-                  cala dal <strong class="text-stone-900 dark:text-stone-100">−21%</strong> nello scenario di riscaldamento moderato
-                  al <strong class="text-stone-900 dark:text-stone-100">−55%</strong> in condizioni di siccità pluriennale estrema,
-                  con i deficit più marcati nella bassa valle del Crati e nella Piana di Sibari.
-                </li>
-                <li>
-                  <strong class="text-stone-900 dark:text-stone-100">Percorsi di inquinamento agricolo:</strong> I test con traccianti
-                  di riferimento distinguono <strong class="text-stone-900 dark:text-stone-100">110 sottobacini a Rischio Combinato</strong>,
-                  <strong class="text-stone-900 dark:text-stone-100">29 a prevalente Lisciviazione in Falda</strong>,
-                  <strong class="text-stone-900 dark:text-stone-100">29 a prevalente Ruscellamento Superficiale</strong> e
-                  <strong class="text-stone-900 dark:text-stone-100">110 a Basso Trasporto Intrinseco</strong> — con accordo di almeno
-                  4 modelli su 5 sull’<strong class="text-stone-900 dark:text-stone-100">86% del bacino</strong>.
-                </li>
-              </ul>
+              <p class="max-w-none">
+                In climi più caldi e asciutti, la disponibilità idrica di bacino scende dal
+                <strong class="text-stone-900 dark:text-stone-100">−21%</strong> nello scenario moderato fino al
+                <strong class="text-stone-900 dark:text-stone-100">−55%</strong> nella siccità pluriennale estrema. Con
+                +4 °C la neve invernale su Sila e Pollino quasi scompare (−95%) e la stretta estiva colpisce soprattutto
+                la bassa valle e la Piana di Sibari, anche tenendo conto del parziale risparmio idrico delle piante con
+                CO₂ più elevata.
+              </p>
+              <p class="max-w-none">
+                Sul fronte della qualità delle acque, i test con traccianti standardizzati in asciutta individuano
+                <strong class="text-stone-900 dark:text-stone-100">110 sottobacini a Rischio Combinato</strong>,
+                <strong class="text-stone-900 dark:text-stone-100">29 a Tutela Falda</strong>,
+                <strong class="text-stone-900 dark:text-stone-100">29 a Fasce Tampone ed Erosione</strong> e
+                <strong class="text-stone-900 dark:text-stone-100">110 a Basso Trasporto</strong>, con almeno 4 modelli
+                su 5 concordi sull’<strong class="text-stone-900 dark:text-stone-100">86% del bacino</strong>. Attivando
+                l’irrigazione estiva in pressione sulla Piana di Sibari (166 km²), si evita il ruscellamento di coda ma
+                la lisciviazione mobile verso le falde costiere cresce localmente fino a +590% (p90 +153%), spostando 3
+                sottobacini di pianura in <em>Tutela Falda</em>.
+              </p>
             </div>
           </details>
         </div>
@@ -109,12 +114,14 @@ const heroImg = hasItHero
     >
       <div class="space-y-2">
         <h2 id="credibility-heading" class="font-serif text-2xl font-semibold text-stone-900 dark:text-stone-50">
-          Fondato su Osservazioni Reali
+          Verifica su dati misurati
         </h2>
         <p class="text-sm sm:text-base leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
-          Questo Digital Twin si basa su un modello idrologico fisicamente basato del bacino del Crati,
-          calibrato e verificato su sette anni (2020–2026) di misure idrometriche reali e dati satellitari NASA:
-          gli scenari riflettono quindi la risposta fisica effettiva del territorio, non stime astratte.
+          Una mappa di scenario ha senso solo se il bilancio idrico di partenza regge il confronto con le misure reali.
+          Prima di lanciare le simulazioni di scenario, abbiamo verificato il modello del Crati su sette anni
+          (2020–2026) di portate ARPACAL e osservazioni satellitari NASA MODIS, mantenendo cinque configurazioni
+          calibrate indipendenti anziché una sola: così restano visibili sia le aree in cui i modelli concordano sia
+          quelle più incerte.
         </p>
       </div>
 
@@ -155,82 +162,123 @@ const heroImg = hasItHero
       </div>
     </section>
 
-    <!-- 4. Schede Operative per gli Stakeholder -->
+    <!-- 4. Note pratiche dinamiche (sincronizzate con il tab attivo della mappa) -->
     <section class="mt-12" aria-labelledby="briefings-heading">
-      <h2 id="briefings-heading" class="section-title">Schede operative per il territorio</h2>
-      <div class="grid gap-4 md:grid-cols-3">
-        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+        <h2 id="briefings-heading" class="section-title m-0">Note pratiche per il territorio</h2>
+        <span
+          data-briefings-badge
+          class="text-xs font-medium px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300"
+        >
+          Disponibilità Idrica Futura
+        </span>
+      </div>
+
+      <div data-briefings-tab="climate" class="grid gap-4 md:grid-cols-3">
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-2.5">
           <h3 class="font-serif text-lg font-semibold">Agricoltori e Consorzi di Bonifica</h3>
           <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
-            In scenari di riscaldamento moderato-severo, l’umidità del suolo estiva (Giu–Ago) si riduce tra il
-            <strong class="text-stone-900 dark:text-stone-100">14% e il 34%</strong>, con i deficit più acuti nella
-            bassa valle del Crati e nella Piana di Sibari.
+            Già con un riscaldamento moderato (+2 °C, −10% di piogge) l’umidità estiva dei suoli cala del
+            <strong class="text-stone-900 dark:text-stone-100">14%</strong>, mentre in uno scenario di siccità severa la
+            disponibilità idrica si riduce di oltre la metà, colpendo soprattutto la Piana di Sibari proprio nei mesi di
+            massima richiesta irrigua. Ridurre le perdite di rete, irrigare su base tensiometrica o a goccia e aumentare
+            la sostanza organica nei suoli sono le leve più concrete per reggere la stretta estiva.
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-sm text-stone-600 dark:text-stone-400 max-w-none">
-            <li>Accelerare il passaggio a reti irrigue in pressione e irrigazione guidata dall’umidità del suolo prima dell’estate.</li>
-            <li>Nelle zone a <em>Tutela Falda</em>, frazionare azoto e diserbanti mobili lontano dalle piogge autunnali.</li>
-            <li>Nelle zone <em>Fasce Tampone &amp; Erosione</em>, mantenere l’inerbimento permanente dell’interfila in oliveti e frutteti.</li>
-          </ul>
         </article>
 
-        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-3">
-          <h3 class="font-serif text-lg font-semibold">Sindaci e Gestori Idrici</h3>
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-2.5">
+          <h3 class="font-serif text-lg font-semibold">Gestori Idrici e Autorità di Bacino</h3>
           <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
-            La ricarica rinnovabile delle falde cala tra il <strong class="text-stone-900 dark:text-stone-100">19% e il 52%</strong>
-            negli scenari di riscaldamento, mentre gli inverni più piovosi non compensano la domanda idropotabile estiva.
+            L’approvvigionamento potabile della valle dipende in larga misura dai grandi acquedotti alimentati dalle
+            sorgenti del Pollino. Con +4 °C la neve su Pollino e Sila quasi scompare
+            (<strong class="text-stone-900 dark:text-stone-100">−95%</strong>), facendo venire meno la riserva
+            primaverile e concentrando i deflussi nei soli mesi invernali. Poiché nel Crati i flussi sotterranei pesano
+            quattro volte più del ruscellamento superficiale, la tenuta del sistema passa dalla tutela delle aree di
+            ricarica montane e da una gestione flessibile degli invasi.
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-sm text-stone-600 dark:text-stone-400 max-w-none">
-            <li>Utilizzare la vista <em>Impatto sul Territorio</em> per individuare i comuni con rischio Critico (&gt; 40% di deficit) e attivare piani siccità.</li>
-            <li>Tutelare le aree di ricarica di sorgenti e pozzi nei sottobacini a <em>Rischio Lisciviazione</em> e <em>Rischio Combinato</em>.</li>
-            <li>Dare priorità alla riduzione delle perdite idriche di rete nei centri di fondovalle esposti a siccità pluriennale.</li>
-          </ul>
         </article>
 
-        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-3">
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-2.5">
           <h3 class="font-serif text-lg font-semibold">ARPACAL e Regione Calabria</h3>
           <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
-            Cinque configurazioni calibrate indipendenti concordano sull’<strong class="text-stone-900 dark:text-stone-100">86% del bacino</strong>
-            (240 sottobacini su 278), offrendo una base solida per la Direttiva Quadro Acque e l’indirizzamento degli eco-schemi PAC.
+            Il confronto con e senza effetto della CO₂ (850 vs. 400 ppm) mostra che la chiusura stomatica delle piante
+            può attenuare in parte lo stress estivo
+            (<strong class="text-stone-900 dark:text-stone-100">+8/+19 punti percentuali</strong>), ma non basta a
+            compensare un calo delle piogge del 20–30%. Nella pianificazione regionale contro la siccità è prudente
+            considerare gli scenari senza attenuazione da CO₂ come riferimento cautelativo.
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-sm text-stone-600 dark:text-stone-400 max-w-none">
-            <li>Concentrare gli incentivi agro-ambientali sui <strong class="text-stone-900 dark:text-stone-100">110 sottobacini a Rischio Combinato</strong> dove si sovrappongono falda e superficie.</li>
-            <li>Integrare l’effetto di risparmio idrico della CO₂ nei bilanci di pianificazione idrica di lungo periodo.</li>
-            <li>Affiancare le mappe di vulnerabilità intrinseca ai registri aziendali dei trattamenti per il monitoraggio operativo.</li>
-          </ul>
+        </article>
+      </div>
+
+      <div data-briefings-tab="vulnerability" class="grid gap-4 md:grid-cols-3 hidden">
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-2.5">
+          <h3 class="font-serif text-lg font-semibold">Agricoltori e Consorzi di Bonifica</h3>
+          <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+            Dove prevale la lisciviazione profonda (versanti silani e suoli permeabili di fondovalle), frazionare le
+            concimazioni azotate e calibrare la fertirrigazione conta molto più delle opere antierosive. Sui versanti
+            più acclivi della Catena Costiera e delle colline, dove domina il ruscellamento di composti legati al suolo
+            (come rame o sedimenti), fasce tampone inerbite, cover crops e lavorazioni a girapoggio restano l’intervento
+            più efficace.
+          </p>
+        </article>
+
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-2.5">
+          <h3 class="font-serif text-lg font-semibold">Aree Irrigue della Piana di Sibari</h3>
+          <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+            In regime non irriguo la Piana di Sibari appare a basso rischio solo perché in estate manca l’acqua per
+            mobilitare i soluti. Attivando l’irrigazione in pressione (aspersione/goccia, ~326 mm/anno tra maggio e
+            settembre), il trasporto profondo dei composti mobili aumenta in
+            <strong class="text-stone-900 dark:text-stone-100">102 sottobacini</strong> (fino a
+            <strong class="text-stone-900 dark:text-stone-100">+590%</strong>) e porta tre aree di pianura nella fascia
+            di attenzione per la falda: gestire bene i volumi irrigui protegge quindi anche la qualità delle acque
+            sotterranee.
+          </p>
+        </article>
+
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-2.5">
+          <h3 class="font-serif text-lg font-semibold">ARPACAL e Regione Calabria</h3>
+          <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+            Cinque configurazioni indipendenti del modello concordano sul percorso di trasporto dominante nell’<strong class="text-stone-900 dark:text-stone-100">86% del bacino</strong>
+            (83% in regime irriguo). Questa stabilità spaziale permette di orientare in modo mirato i monitoraggi delle
+            acque sotterranee verso le zone di lisciviazione e di concentrare i contributi PSR per fasce tampone e
+            inerbimenti nei sottobacini a rischio di ruscellamento o rischio combinato.
+          </p>
         </article>
       </div>
     </section>
 
     <!-- 5. Guida alla lettura e ambito d'uso -->
     <section class="mt-12 mb-16 pt-8 border-t border-stone-200 dark:border-stone-800 space-y-4 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300">
-      <h2 class="section-title">Come leggere il Digital Twin</h2>
+      <h2 class="section-title">Come leggere la mappa</h2>
       <p class="max-w-none">
-        Il Digital Twin del Bacino del Fiume Crati è pensato per supportare agricoltori, consorzi di bonifica,
-        amministrazioni comunali ed enti regionali nella lettura integrata della risorsa idrica e della qualità delle acque.
+        Scegli il tema sopra la mappa e clicca su qualsiasi comune per leggere i valori locali e il grado di accordo tra
+        i modelli. Puoi passare in ogni momento da <strong class="text-stone-900 dark:text-stone-100">Impatto sul Territorio</strong>
+        (classi di rischio e buone pratiche) a <strong class="text-stone-900 dark:text-stone-100">Metriche Scientifiche</strong>
+        (flussi numerici e intervalli dei 5 modelli).
       </p>
       <ul class="list-disc pl-5 space-y-2 max-w-none">
         <li>
-          <strong class="text-stone-900 dark:text-stone-100">Disponibilità Idrica Futura:</strong> Confronta cinque scenari climatici —
-          dal riscaldamento moderato alla siccità pluriennale estrema e allo shift stagionale — su 278 sottobacini.
-          Attiva l’<strong class="text-stone-900 dark:text-stone-100">Effetto Risparmio Idrico della CO₂</strong> per isolare la risposta
-          fisiologica della vegetazione, oppure passa tra <strong class="text-stone-900 dark:text-stone-100">Impatto sul Territorio</strong>
-          e <strong class="text-stone-900 dark:text-stone-100">Metriche Scientifiche</strong>.
+          <strong class="text-stone-900 dark:text-stone-100">Disponibilità Idrica Futura:</strong> Confronta cinque
+          scenari climatici — dal riscaldamento moderato alla siccità pluriennale estrema e allo shift stagionale —
+          su tutti i 278 sottobacini. Attiva l’<strong class="text-stone-900 dark:text-stone-100">Effetto Risparmio Idrico della CO₂</strong>
+          per isolare quanto la chiusura stomatica attenui l’inaridimento nello scenario più severo.
         </li>
         <li>
-          <strong class="text-stone-900 dark:text-stone-100">Rischio Inquinamento Agricolo:</strong> Distingue i sottobacini naturalmente
-          più esposti a <strong class="text-stone-900 dark:text-stone-100">lisciviazione in falda</strong> (composti mobili come nitrati e diserbanti solubili)
-          da quelli più esposti a <strong class="text-stone-900 dark:text-stone-100">ruscellamento superficiale</strong> (composti adsorbiti come rame e sedimenti),
-          associando buone pratiche mirate e un indice di accordo tra i 5 modelli.
-          La mappa predefinita mostra il <strong class="text-stone-900 dark:text-stone-100">potenziale intrinseco in asciutta</strong> (dominato dai versanti più piovosi);
-          attivando l’<strong class="text-stone-900 dark:text-stone-100">Irrigazione in Pressione della Piana di Sibari</strong> si osserva come aspersione e goccia estive
-          evitino il ruscellamento di coda ma amplifichino localmente la lisciviazione in falda fino a +590% (p90 +153%),
-          spostando 3 sottobacini di pianura in <em>Tutela Falda</em>.
+          <strong class="text-stone-900 dark:text-stone-100">Rischio Inquinamento Agricolo:</strong> Distingue i
+          sottobacini naturalmente più esposti a <strong class="text-stone-900 dark:text-stone-100">lisciviazione in falda</strong>
+          (composti mobili come nitrati e diserbanti solubili) da quelli più esposti a
+          <strong class="text-stone-900 dark:text-stone-100">ruscellamento superficiale</strong> (composti adsorbiti come
+          rame e sedimenti). La mappa predefinita mostra il
+          <strong class="text-stone-900 dark:text-stone-100">potenziale intrinseco in asciutta</strong> (dominato dai
+          versanti più piovosi); attivando l’<strong class="text-stone-900 dark:text-stone-100">Irrigazione in Pressione della Piana di Sibari</strong>
+          si vede come aspersione e goccia estive evitino il ruscellamento di coda ma amplifichino localmente la
+          lisciviazione in falda fino a +590% (p90 +153%), spostando 3 sottobacini di pianura in <em>Tutela Falda</em>.
         </li>
       </ul>
       <p class="text-sm italic text-stone-500 dark:text-stone-400 max-w-none">
-        Nota d’ambito: questa piattaforma è progettata per la pianificazione del bilancio idrico stagionale, la gestione
-        della siccità e lo screening della vulnerabilità territoriale. Non è un sistema di allerta precoce per piene lampo
-        orarie, e le mappe agrochimiche descrivono la vulnerabilità intrinseca relativa, non concentrazioni reali misurate.
+        Ambito d’uso: questo strumento è pensato per la pianificazione del bilancio idrico stagionale, la preparazione
+        alla siccità e lo screening della vulnerabilità territoriale. Non è un sistema di allerta per piene lampo orarie,
+        e le mappe agrochimiche indicano la vulnerabilità naturale intrinseca, non concentrazioni chimiche misurate.
       </p>
     </section>
   </Container>
@@ -238,5 +286,18 @@ const heroImg = hasItHero
   <script>
     import { mountCratiTwin } from "../../components/islands/crati-twin/CratiTwinExplorer"
     mountCratiTwin()
+
+    const tabLabels: Record<string, string> = {
+      climate: "Disponibilità Idrica Futura",
+      vulnerability: "Rischio Inquinamento Agricolo",
+    }
+    window.addEventListener("crati-twin:tab-change", (ev) => {
+      const tab = (ev as CustomEvent<{ tab: string }>).detail?.tab ?? "climate"
+      document.querySelectorAll<HTMLElement>("[data-briefings-tab]").forEach((el) => {
+        el.classList.toggle("hidden", el.dataset.briefingsTab !== tab)
+      })
+      const badge = document.querySelector<HTMLElement>("[data-briefings-badge]")
+      if (badge && tabLabels[tab]) badge.textContent = tabLabels[tab]
+    })
   </script>
 </PageLayout>

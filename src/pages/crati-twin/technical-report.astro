@@ -88,45 +88,49 @@ function fmtForcing(sc: ClimateScenarioData): string {
       <section class="space-y-4 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300">
         <h2 class="section-title">1. Model Setup &amp; Structural Baseline</h2>
         <p class="max-w-none">
-          The hydrological backbone of the Crati Digital Twin is a calibrated, semi-distributed
+          The hydrological core of the Crati Digital Twin is a calibrated, semi-distributed
           <strong>SWAT+ ({manifest.model.revision})</strong> model (<code>{manifest.model.name}</code>) covering
-          <strong>{manifest.basin_area_km2.toFixed(2)} km²</strong> in northern Calabria, Italy, discretized into
-          <strong>36 subbasins</strong>, <strong>278 Landscape Units (LSUs)</strong>, <strong>278 channels</strong>,
-          and <strong>3,662 Hydrologic Response Units (HRUs)</strong>.
+          <strong>{manifest.basin_area_km2.toFixed(2)} km²</strong> in northern Calabria, Italy. We discretized the
+          watershed into <strong>36 subbasins</strong>, <strong>278 Landscape Units (LSUs)</strong>,
+          <strong>278 channels</strong>, and <strong>3,662 Hydrologic Response Units (HRUs)</strong>. Every run spans
+          11 years (<code>2016-01-01</code> to <code>2026-11-24</code>), discarding the first <strong>4 years as warm-up
+          (<code>nyskip = 4</code>)</strong> so that soil moisture and shallow-aquifer storage equilibrate before
+          evaluation begins on <code>2020-01-01</code> (full-calendar water balance and satellite checks are reported
+          over 2020–2025).
         </p>
-        <ul class="list-disc pl-5 space-y-2 max-w-none">
-          <li>
-            <strong>Simulation window:</strong> <code>2016-01-01</code> to <code>2026-11-24</code> (11 years), with a
-            <strong>4-year warm-up (<code>nyskip = 4</code>)</strong> and evaluation over <code>2020-01-01</code> to
-            <code>2026-11-24</code> (full-calendar water balance and satellite validation reported over 2020–2025).
-          </li>
-          <li>
-            <strong>Meteorological forcing:</strong> 20 gap-filled daily ARPACAL precipitation stations (<code>pcp.cli</code>)
-            and 16 daily ARPACAL temperature stations (<code>tmp.cli</code>), paired with solar radiation, relative humidity,
-            and wind speed inputs (<code>weather-sta.cli</code>). Lapse rates (<code>plaps</code>, <code>tlaps</code>) are
-            set to <code>0.0</code> because elevation gradients are resolved directly by the station network.
-          </li>
-          <li>
-            <strong>Structural baseline (<code>litter_plhv</code>):</strong> <code>nostress = 2</code> in <code>codes.bsn</code>
-            (disables artificial N/P stress on unfertilized perennials while retaining water and temperature stress);
-            Calabrian phenology in <code>plants.plt</code> (cool perennials <code>tmp_base = 4 °C</code>, <code>tmp_opt = 20 °C</code>;
-            Mediterranean orchards <code>tmp_base = 6 °C</code>, <code>tmp_opt = 24 °C</code>, <code>oliv</code> base <code>lai_pot = 2.0</code>;
-            <code>days_mat = 240</code>, <code>yrs_mat = 1</code>); persistent litter cover in <code>plant.ini</code>
-            (<code>40,000 kg/ha</code> forests, <code>25,000 kg/ha</code> orchards/grasslands, <code>rsd_decay = 0.0005</code>);
-            <code>pl_hv_summer1</code> across all 12 vegetated land uses; and standardized shallow aquifers
-            (<code>dep_bot = 30.0 m</code>, <code>dep_wt = 5.0 m</code>, <code>flo_min = 15.0 m</code>).
-          </li>
-        </ul>
+        <p class="max-w-none">
+          Daily meteorological forcing comes from 20 gap-filled ARPACAL rain gauges (<code>pcp.cli</code>) and 16
+          ARPACAL temperature stations (<code>tmp.cli</code>), paired with solar radiation, relative humidity, and wind
+          speed in <code>weather-sta.cli</code>. Because the ARPACAL network already spans the elevation gradient from
+          the Sibari Plain to the Sila and Pollino ridges, we set fixed elevation lapse rates (<code>plaps</code>,
+          <code>tlaps</code>) to <code>0.0</code> rather than double-counting orographic effects.
+        </p>
+        <p class="max-w-none">
+          In the structural baseline (<code>litter_plhv</code>), we set <code>nostress = 2</code> in
+          <code>codes.bsn</code> so that unfertilized forests, olive groves, and Mediterranean perennials are not
+          artificially stunted by missing nutrient schedules while water and temperature stress remain fully active.
+          Calabrian phenology in <code>plants.plt</code> uses cool perennials (<code>tmp_base = 4 °C</code>,
+          <code>tmp_opt = 20 °C</code>) and Mediterranean orchards (<code>tmp_base = 6 °C</code>,
+          <code>tmp_opt = 24 °C</code>, <code>oliv</code> base <code>lai_pot = 2.0</code>; <code>days_mat = 240</code>,
+          <code>yrs_mat = 1</code>), paired with persistent surface litter in <code>plant.ini</code>
+          (<code>40,000 kg/ha</code> in forests, <code>25,000 kg/ha</code> in orchards and grasslands,
+          <code>rsd_decay = 0.0005</code>), <code>pl_hv_summer1</code> across all 12 vegetated land uses, and uniform
+          shallow-aquifer geometry (<code>dep_bot = 30.0 m</code>, <code>dep_wt = 5.0 m</code>,
+          <code>flo_min = 15.0 m</code>).
+        </p>
       </section>
 
       <!-- Section 2 -->
       <section class="mt-12 pt-8 border-t border-stone-200 dark:border-stone-800 space-y-4 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300">
         <h2 class="section-title">2. Calibration &amp; Ensemble Uncertainty</h2>
         <p class="max-w-none">
-          The model was calibrated via a 40-member Latin Hypercube multi-objective ensemble sampling 12 soil, curve-number,
-          evapotranspiration, lateral-flow, aquifer, and vegetation parameters against daily streamflow at 4 ARPACAL gauges
-          and basin-scale MODIS ET and LAI. The <strong>Top-5 behavioral parameter sets</strong> (Runs
-          <code>#31, #34, #16, #33 [MAP], #20</code>) were retained to quantify parameter uncertainty and spatial ensemble agreement.
+          Rather than relying on a single deterministic parameter set — which can hide equifinality between lateral flow,
+          percolation, and baseflow — we sampled 12 soil, curve-number, evapotranspiration, lateral-flow, aquifer, and
+          vegetation parameters in a 40-member Latin Hypercube ensemble. Each run was scored jointly against daily
+          streamflow at 4 ARPACAL gauges and basin-scale MODIS ET and LAI. We retained the
+          <strong>Top-5 behavioral parameter sets</strong> (Runs <code>#31, #34, #16, #33 [MAP], #20</code>) so that
+          every scenario map reports both the ensemble median and the spread or directional agreement across five
+          physically plausible models.
         </p>
         <div class="overflow-x-auto">
           <table class="report-table">
@@ -280,12 +284,15 @@ function fmtForcing(sc: ClimateScenarioData): string {
           </table>
         </div>
         <p class="text-sm text-stone-600 dark:text-stone-400 max-w-none">
-          <strong>Primary outlet vs. internal diagnostic gauges:</strong> Sibari (<code>1295_rr</code>, rerated 2026) closes
-          the full 2,393.55 km² basin and anchors water-balance calibration (daily <code>KGE = 0.755</code>,
-          <code>logKGE = 0.826</code>, <code>PBIAS = +7.9%</code>). Internal gauges (<code>1155</code>, <code>1015</code>,
-          <code>1025</code>) exhibit strong hydrograph correlation (<code>r = 0.58–0.81</code>) but carry documented volume
-          biases (e.g., <code>+122%</code> at <code>1155</code> Santa Sofia d’Epiro due to unmodeled agricultural diversions
-          and local rating-curve uncertainty), so they are used as timing diagnostics rather than strict volume constraints.
+          <strong>Why Sibari anchors calibration while internal gauges stay diagnostic:</strong> Sibari
+          (<code>1295_rr</code>, rerated in 2026) closes the full 2,393.55 km² watershed and provides a clean
+          mass-balance benchmark (daily <code>KGE = 0.755</code>, <code>logKGE = 0.826</code>,
+          <code>PBIAS = +7.9%</code>). The three internal gauges (<code>1155</code>, <code>1015</code>,
+          <code>1025</code>) track storm peaks and recessions well (<code>r = 0.58–0.81</code>), but carry large
+          positive volume biases — notably <code>+122%</code> at Santa Sofia d’Epiro (<code>1155</code>) — where
+          unmodeled local irrigation withdrawals and rating-curve uncertainty make strict volume fitting physically
+          misleading. We therefore use them to check hydrograph timing rather than forcing the model to match biased
+          sub-basin volumes.
         </p>
       </section>
 
@@ -293,10 +300,11 @@ function fmtForcing(sc: ClimateScenarioData): string {
       <section class="mt-12 pt-8 border-t border-stone-200 dark:border-stone-800 space-y-4 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300">
         <h2 class="section-title">4. Climate-Change &amp; CO₂ Stress-Test Protocol</h2>
         <p class="max-w-none">
-          Five delta-change scenarios were executed across all 5 behavioral ensemble members (25 climate runs + 5 baseline runs,
-          <code>nyskip = 4</code>, 2020–2026 evaluation). Daily precipitation across all 20 <code>.pcp</code> files and daily
-          <code>tmax</code> / <code>tmin</code> across all 16 <code>.tmp</code> files were perturbed directly, while atmospheric
-          CO₂ was updated via <code>parameters.bsn</code> (<code>co2</code> column, verified via <code>co2.out</code>).
+          We ran five delta-change stress tests across all 5 behavioral parameter sets (25 perturbed runs plus 5
+          baseline runs, <code>nyskip = 4</code>, evaluated over 2020–2026). Daily rainfall was scaled directly across
+          all 20 <code>.pcp</code> files, daily <code>tmax</code> and <code>tmin</code> were shifted across all 16
+          <code>.tmp</code> files, and atmospheric CO₂ was set in <code>parameters.bsn</code> (verified in
+          <code>co2.out</code>).
         </p>
         <div class="overflow-x-auto">
           <table class="report-table">
@@ -328,10 +336,11 @@ function fmtForcing(sc: ClimateScenarioData): string {
           </table>
         </div>
         <p class="text-sm text-stone-600 dark:text-stone-400 max-w-none">
-          <strong>CO₂ physiological buffering isolation:</strong> Comparing <code>severe_ssp585</code> (850 ppm) against
-          <code>severe_no_co2</code> (400 ppm) under identical +4.0 °C / −20% precipitation forcing isolates stomatal closure:
-          elevated CO₂ buffers basin-median water-yield loss by <strong>+{co2WyPp} percentage points</strong>, aquifer recharge
-          by <strong>+{co2PercPp} pp</strong>, and summer (JJA) soil moisture by <strong>+{co2SwPp} pp</strong>.
+          <strong>Isolating plant CO₂ water-saving:</strong> Comparing <code>severe_ssp585</code> (850 ppm) against
+          <code>severe_no_co2</code> (400 ppm) under identical +4.0 °C / −20% rainfall forcing isolates stomatal
+          closure: elevated CO₂ buffers basin-median water-yield loss by <strong>+{co2WyPp} percentage points</strong>,
+          aquifer recharge by <strong>+{co2PercPp} pp</strong>, and summer (JJA) soil moisture by
+          <strong>+{co2SwPp} pp</strong>.
         </p>
       </section>
 
@@ -339,25 +348,31 @@ function fmtForcing(sc: ClimateScenarioData): string {
       <section class="mt-12 pt-8 border-t border-stone-200 dark:border-stone-800 space-y-4 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300">
         <h2 class="section-title">5. Intrinsic Agrochemical Vulnerability Protocol</h2>
         <p class="max-w-none">
-          Because farm-level pesticide application logs are unavailable and <code>nostress = 2</code>, vulnerability is framed
-          as <strong>intrinsic transport potential</strong> under two idealized unit-load tracers with identical persistence
-          (<code>DT50 = 60 days</code>, <code>pl_uptake = 0.0</code>) broadcast at <code>0.5 kg/ha</code> on 15 April and
-          <code>0.5 kg/ha</code> on 15 October (<code>1.0 kg/ha/yr</code> nominal, <code>broadcast</code> <code>app_eff = 0.90</code>)
-          across 12 terrestrial land uses (<strong>{vuln.framing.applied_area_pct}%</strong> of basin area; urban
-          <code>urml/uidu/urhd</code> and wetland <code>wetw</code> HRUs excluded to prevent artificial wetland flush spikes and
-          preserve exact hydrology invariance: <code>max |diff| = 0.000000 mm/yr</code> across all 5 members).
+          Without farm-level application logs — and with <code>nostress = 2</code> active on perennials — predicting
+          absolute river pesticide concentrations would be false precision. Instead, we map
+          <strong>intrinsic transport potential</strong> using two idealized unit-load tracers with identical soil
+          persistence (<code>DT50 = 60 days</code>, <code>pl_uptake = 0.0</code>) broadcast at <code>0.5 kg/ha</code>
+          on 15 April and <code>0.5 kg/ha</code> on 15 October (<code>1.0 kg/ha/yr</code> nominal,
+          <code>broadcast</code> <code>app_eff = 0.90</code>). Tracers are applied across 12 terrestrial land uses
+          covering <strong>{vuln.framing.applied_area_pct}%</strong> of the basin; urban HRUs
+          (<code>urml/uidu/urhd</code>) and wetlands (<code>wetw</code>) are left unapplied to avoid artificial wetland
+          flush spikes and to preserve exact hydrology invariance (<code>max |diff| = 0.000000 mm/yr</code> across all
+          5 ensemble members).
         </p>
-        <ul class="list-disc pl-5 space-y-1.5 max-w-none">
-          <li><strong>Mobile tracer (<code>tracer_mob</code>):</strong> <code>Koc = 20 L/kg</code>, solubility <code>1,000 mg/L</code> → subsurface leaching (<code>latq + perc</code>).</li>
-          <li><strong>Strongly sorbed tracer (<code>tracer_sorb</code>):</strong> <code>Koc = 10,000 L/kg</code>, solubility <code>1.0 mg/L</code> → surface wash-off (<code>surq + particulate sediment</code>).</li>
-        </ul>
+        <p class="max-w-none">
+          The two tracers bracket opposite mobility regimes: <code>tracer_mob</code> (<code>Koc = 20 L/kg</code>,
+          solubility <code>1,000 mg/L</code>) tracks subsurface leaching via <code>latq + perc</code>, whereas
+          <code>tracer_sorb</code> (<code>Koc = 10,000 L/kg</code>, solubility <code>1.0 mg/L</code>) tracks surface
+          wash-off via <code>surq + particulate sediment</code>.
+        </p>
 
         <h3 class="font-serif text-xl font-semibold pt-2">Post-Hoc CREAMS Particulate Wash-Off Formulation</h3>
         <p class="max-w-none">
-          Diagnostic testing verified that SWAT+ rev. 62.0.1 outputs <code>sed_kg/ha = 0.000</code> in <code>hru_pest_aa.txt</code>
-          across all 3,662 HRUs despite 1,670 eroding HRUs (<code>sedyld &gt; 0</code>) and high topsoil organic carbon
-          (<code>5.1–6.7%</code> in <code>soils.sol</code>). To represent sediment-bound wash-off transparently without altering
-          SWAT+ hydrology, annual particulate export is computed post-hoc per HRU from SWAT+ <code>hru_pest_aa.txt</code>
+          During pilot diagnostics, we found that SWAT+ rev. 62.0.1 prints <code>sed_kg/ha = 0.000</code> in
+          <code>hru_pest_aa.txt</code> across all 3,662 HRUs even though 1,670 HRUs actively erode
+          (<code>sedyld &gt; 0</code>) and topsoil organic carbon in <code>soils.sol</code> is high
+          (<code>5.1–6.7%</code>). Rather than modifying the compiled binary or disturbing the calibrated water balance,
+          we compute annual particulate wash-off post-hoc for each HRU directly from SWAT+ <code>hru_pest_aa.txt</code>
           (<code>soil_kg/ha</code>), <code>hru_ls_aa.txt</code> (<code>sedyld</code>, t/ha/yr), and Layer-1 bulk density
           (<code>bd</code>, g/cm³) and organic carbon (<code>carbon</code>, %) from <code>soils.sol</code>:
         </p>
@@ -417,13 +432,16 @@ sed_posthoc (g/ha) = min(C_solid × sedyld × er, soil_kg_ha × 1000)   with CRE
           ≥ 4/5 class agreement (<strong>{vuln.pathway_agreement_counts["5"]}</strong> unanimous 5/5).
         </p>
         <p class="text-sm text-stone-600 dark:text-stone-400 max-w-none">
-          <strong>Pressurized Sibari Plain irrigation scenario:</strong> While the default map reflects rainfed intrinsic
-          transport potential (dominated by wetter uplands), toggling pressurized sprinkler/drip irrigation
-          (<code>~326 mm/yr</code>, May–Sep, <code>eff = 0.85</code>, <code>surq = 0.00</code>) across the 166 km² flat Sibari Plain
-          agricultural footprint (<code>102</code> LSUs; <code>AGRL/AGRR/ORCD/OLIV</code> with slope &lt; 5% and elevation &lt; 150 m)
-          avoids surface tailwater wash-off yet locally amplifies coastal Sibari mobile leaching by up to <strong>+590%</strong>
-          (p90 <strong>+153%</strong>), flipping 3 plain LSUs from <em>Low-Export</em> to <em>Leaching-Dominated</em>
-          (<code>110 / 32 / 29 / 107</code>; ≥ 4/5 agreement <strong>83%</strong>).
+          <strong>Pressurized Sibari Plain irrigation sensitivity test:</strong> The default map isolates rainfed
+          intrinsic transport potential, where wetter uplands naturally dominate. To test how summer irrigation alters
+          the valley floor, we added a pressurized sprinkler/drip auto-irrigation schedule (<code>~326 mm/yr</code>,
+          May–Sep, <code>eff = 0.85</code>, <code>surq = 0.00</code>) across the 166 km² flat Sibari Plain agricultural
+          footprint (<code>102</code> LSUs; <code>AGRL/AGRR/ORCD/OLIV</code> with slope &lt; 5% and elevation &lt; 150 m).
+          This test assumes modern pressurized delivery with zero surface tailwater runoff and does not simulate flood
+          or furrow irrigation, canal seepage, or groundwater pumping feedbacks. Under those assumptions, surface
+          wash-off stays essentially unchanged, yet coastal Sibari mobile leaching rises locally by up to
+          <strong>+590%</strong> (p90 <strong>+153%</strong>), flipping 3 plain LSUs from <em>Low-Export</em> to
+          <em>Leaching-Dominated</em> (<code>110 / 32 / 29 / 107</code>; ≥ 4/5 agreement <strong>83%</strong>).
         </p>
       </section>
     </Container>

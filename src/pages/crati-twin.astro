@@ -40,7 +40,7 @@ const description =
         <div class="p-4 sm:p-5 border-t border-stone-200 dark:border-stone-800 bg-stone-50/70 dark:bg-stone-900/80 space-y-3">
           <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
             <p class="text-sm text-stone-600 dark:text-stone-400 max-w-none">
-              Interactive watershed scenarios built from 5 independent calibrated model configurations across 278 sub-catchments.
+              Five independent calibrated models of the Crati watershed, mapped across 278 sub-catchments.
             </p>
             <a
               href="/data/crati-twin/crati-twin-infographic.jpg"
@@ -57,26 +57,30 @@ const description =
             </summary>
             <div class="mt-3 pt-3 border-t border-stone-200 dark:border-stone-800 space-y-3 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300 max-w-none">
               <p class="max-w-none">
-                The Crati River Basin Digital Twin turns a physically based hydrological model calibrated against
-                seven years of local river-gauge records and NASA satellite data into an accessible planning map
-                for Calabria’s largest watershed.
+                Most of the water reaching the Crati River never runs over the soil surface. Across Calabria’s largest
+                watershed (2,394 km²), subsurface lateral flow and shallow groundwater outpace surface runoff by roughly
+                4 to 1. We built this Digital Twin from a physically based hydrological model tested against seven years
+                of ARPACAL river-gauge records and NASA satellite data so that local water managers can see how that
+                balance shifts from the Sila and Pollino uplands down to the Sibari Plain.
               </p>
-              <ul class="list-disc pl-5 space-y-1.5 max-w-none">
-                <li>
-                  <strong class="text-stone-900 dark:text-stone-100">Future water availability:</strong> Basin-wide water availability drops from
-                  <strong class="text-stone-900 dark:text-stone-100">−21%</strong> under moderate warming to
-                  <strong class="text-stone-900 dark:text-stone-100">−55%</strong> under extreme multi-year drought,
-                  with the sharpest supply deficits in the lower Crati valley and Sibari plain.
-                </li>
-                <li>
-                  <strong class="text-stone-900 dark:text-stone-100">Agricultural pollution pathways:</strong> Standardized reference tests separate
-                  <strong class="text-stone-900 dark:text-stone-100">110 Combined Priority</strong>,
-                  <strong class="text-stone-900 dark:text-stone-100">29 Groundwater Protection</strong>,
-                  <strong class="text-stone-900 dark:text-stone-100">29 Erosion Buffer</strong>, and
-                  <strong class="text-stone-900 dark:text-stone-100">110 Low-Export</strong> sub-catchments —
-                  with at least 4 of 5 models agreeing across <strong class="text-stone-900 dark:text-stone-100">86% of the basin</strong>.
-                </li>
-              </ul>
+              <p class="max-w-none">
+                Under warmer, drier climates, basin-wide water availability drops from
+                <strong class="text-stone-900 dark:text-stone-100">−21%</strong> under moderate warming to
+                <strong class="text-stone-900 dark:text-stone-100">−55%</strong> under extreme multi-year drought.
+                Winter snowpack in the Sila and Pollino all but disappears under +4 °C, tightening summer soil moisture
+                across the lower valley and Sibari Plain even when higher atmospheric CO₂ partially reduces plant water use.
+              </p>
+              <p class="max-w-none">
+                On the water-quality side, standardized rainfed tracer tests separate
+                <strong class="text-stone-900 dark:text-stone-100">110 Combined Priority</strong>,
+                <strong class="text-stone-900 dark:text-stone-100">29 Groundwater Protection</strong>,
+                <strong class="text-stone-900 dark:text-stone-100">29 Erosion Buffer</strong>, and
+                <strong class="text-stone-900 dark:text-stone-100">110 Low-Export</strong> sub-catchments, with at least
+                4 of 5 models agreeing across <strong class="text-stone-900 dark:text-stone-100">86% of the basin</strong>.
+                Switching on pressurized summer irrigation across the flat Sibari Plain (166 km²) avoids surface tailwater
+                wash-off, yet locally pushes coastal groundwater leaching up by as much as +590% (p90 +153%), moving 3 plain
+                sub-catchments into <em>Groundwater Protection</em>.
+              </p>
             </div>
           </details>
         </div>
@@ -103,9 +107,10 @@ const description =
           Grounded in Real Observations
         </h2>
         <p class="text-sm sm:text-base leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
-          This Digital Twin is built on a physically based hydrological model of the Crati watershed
-          calibrated and tested against seven years (2020–2026) of real river-gauge measurements and
-          NASA satellite data — so these scenarios reflect real basin behavior, not hypothetical illustrations.
+          A scenario map is only worth reading if the underlying water balance matches reality. Before running any
+          stress tests, we checked the Crati model against seven years (2020–2026) of ARPACAL streamflow records and
+          NASA MODIS satellite observations, and we kept five independent parameter sets instead of one so you can see
+          where the models agree and where uncertainty remains.
         </p>
       </div>
 
@@ -146,83 +151,119 @@ const description =
       </div>
     </section>
 
-    <!-- 4. Stakeholder Briefings -->
+    <!-- 4. Dynamic Practical Notes (syncs with active map tab) -->
     <section class="mt-12" aria-labelledby="briefings-heading">
-      <h2 id="briefings-heading" class="section-title">Stakeholder briefings</h2>
-      <div class="grid gap-4 md:grid-cols-3">
-        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-3">
-          <h3 class="font-serif text-lg font-semibold">Farmers &amp; Irrigation Consortia</h3>
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+        <h2 id="briefings-heading" class="section-title m-0">Practical notes for local decision-makers</h2>
+        <span
+          data-briefings-badge
+          class="text-xs font-medium px-2.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300"
+        >
+          Future Water Availability
+        </span>
+      </div>
+
+      <div data-briefings-tab="climate" class="grid gap-4 md:grid-cols-3">
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-2.5">
+          <h3 class="font-serif text-lg font-semibold">Farmers &amp; Irrigation Consortia (Consorzi di Bonifica)</h3>
           <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
-            Under moderate-to-severe warming, summer soil moisture (Jun–Aug) declines by
-            <strong class="text-stone-900 dark:text-stone-100">14% to 34%</strong>, with the steepest supply deficits
-            concentrated in the lower Crati valley and Sibari plain.
+            Under moderate warming (+2 °C, −10% rain), summer soil moisture across the basin drops by
+            <strong class="text-stone-900 dark:text-stone-100">14%</strong>. Under severe drought, total water
+            availability falls by over half, hitting the Piana di Sibari hardest right when crop demand peaks.
+            Expanding soil-moisture-based drip scheduling, cutting conveyance losses, and building soil organic matter
+            are the most direct ways to stretch limited summer supply.
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-sm text-stone-600 dark:text-stone-400 max-w-none">
-            <li>Shift toward pressurized deficit irrigation and soil-moisture scheduling ahead of summer dry spells.</li>
-            <li>In <em>Groundwater Protection</em> zones, split nitrogen and mobile-herbicide doses away from autumn storms.</li>
-            <li>In <em>Erosion &amp; Buffer Strip</em> zones, maintain permanent inter-row cover in olive groves and orchards.</li>
-          </ul>
         </article>
 
-        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-3">
-          <h3 class="font-serif text-lg font-semibold">Mayors &amp; Municipalities</h3>
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-2.5">
+          <h3 class="font-serif text-lg font-semibold">Water Authorities &amp; Aqueduct Operators</h3>
           <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
-            Renewable groundwater recharge drops by <strong class="text-stone-900 dark:text-stone-100">19% to 52%</strong>
-            across warming scenarios, while seasonal shifts bring wetter winters without relieving dry-season municipal demand.
+            Municipal supply across the valley depends heavily on long-distance aqueducts fed by Pollino headwaters.
+            Under +4 °C, mountain snowfall across the Pollino and Sila drops by
+            <strong class="text-stone-900 dark:text-stone-100">~95%</strong>, shifting the basin from spring snowmelt
+            buffering to pure winter rainfall-runoff. Because subsurface flow accounts for four times more water than
+            surface runoff, protecting winter headwater recharge and adapting seasonal reservoir storage becomes essential.
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-sm text-stone-600 dark:text-stone-400 max-w-none">
-            <li>Use the <em>Stakeholder Impact</em> view to identify Critical (&gt; 40% loss) supply zones for local drought triggers.</li>
-            <li>Protect spring capture zones and shallow aquifers in <em>Groundwater Protection</em> and <em>Combined Priority</em> sub-catchments.</li>
-            <li>Prioritize distribution-network leak reduction in valley-floor municipalities facing multi-year drought stress.</li>
-          </ul>
         </article>
 
-        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-3">
-          <h3 class="font-serif text-lg font-semibold">Regional Environmental Policy</h3>
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-2.5">
+          <h3 class="font-serif text-lg font-semibold">Environmental Agencies &amp; Regional Planning (ARPACAL, Regione Calabria)</h3>
           <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
-            Five independent calibrated models agree strongly across <strong class="text-stone-900 dark:text-stone-100">86% of the watershed</strong>
-            (240 of 278 sub-catchments), providing a defensible spatial baseline for EU Water Framework Directive and eco-scheme targeting.
+            The gap between the +850 ppm CO₂ run and the fixed-CO₂ run shows that vegetation stomatal response can
+            partially cushion summer drying (<strong class="text-stone-900 dark:text-stone-100">+8 to +19 percentage points</strong>),
+            but never enough to offset a 20–30% drop in rainfall. Long-term regional drought plans should treat the
+            fixed-CO₂ runs as a prudent worst-case envelope.
           </p>
-          <ul class="list-disc pl-5 space-y-1.5 text-sm text-stone-600 dark:text-stone-400 max-w-none">
-            <li>Target agri-environmental incentives to the <strong class="text-stone-900 dark:text-stone-100">110 Combined Priority sub-catchments</strong> where leaching and wash-off overlap.</li>
-            <li>Account for plant CO₂ water-saving effects when bounding long-term basin water-allocation plans.</li>
-            <li>Pair intrinsic vulnerability maps with farm-level application records for operational water-quality monitoring.</li>
-          </ul>
+        </article>
+      </div>
+
+      <div data-briefings-tab="vulnerability" class="grid gap-4 md:grid-cols-3 hidden">
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-2.5">
+          <h3 class="font-serif text-lg font-semibold">Farmers &amp; Irrigation Consortia (Consorzi di Bonifica)</h3>
+          <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+            Where subsurface leaching dominates (Sila flanks and permeable valley soils), splitting nitrogen doses and
+            matching fertigation to crop uptake matters far more than surface erosion control. On steeper Catena
+            Costiera and foothill slopes where wash-off dominates, vegetated riparian strips, cover crops, and contour
+            tillage intercept soil-bound compounds before they reach the stream network.
+          </p>
+        </article>
+
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-2.5">
+          <h3 class="font-serif text-lg font-semibold">Irrigated Lowlands (Piana di Sibari)</h3>
+          <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+            Under rainfed conditions, the dry Sibari Plain looks low-risk simply because little summer water moves
+            through the soil. Once pressurized sprinkler or drip irrigation (~326 mm/yr, May–Sep) is switched on,
+            mobile leaching rises across <strong class="text-stone-900 dark:text-stone-100">102 sub-catchments</strong>
+            (by up to <strong class="text-stone-900 dark:text-stone-100">~590%</strong>) and pushes three lowland areas
+            into groundwater-protection territory — showing why precision irrigation scheduling is also a
+            groundwater-quality tool.
+          </p>
+        </article>
+
+        <article class="card border-t-4 border-t-accent-700 dark:border-t-accent-400 space-y-2.5">
+          <h3 class="font-serif text-lg font-semibold">Environmental Agencies &amp; Regional Policy (ARPACAL, Regione Calabria)</h3>
+          <p class="text-sm leading-relaxed text-stone-600 dark:text-stone-400 max-w-none">
+            Five independent model configurations agree on the dominant transport pathway across
+            <strong class="text-stone-900 dark:text-stone-100">86% of the basin</strong> (83% with irrigation). That
+            spatial consistency lets regional monitoring and Rural Development Program (PSR) incentives target
+            groundwater sampling to leaching hotspots and buffer-strip funding specifically to wash-off and dual-risk
+            sub-catchments.
+          </p>
         </article>
       </div>
     </section>
 
     <!-- 5. Plain-Language Guide & Scope Note -->
     <section class="mt-12 mb-16 pt-8 border-t border-stone-200 dark:border-stone-800 space-y-4 text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300">
-      <h2 class="section-title">How to use this Digital Twin</h2>
+      <h2 class="section-title">How to read the map</h2>
       <p class="max-w-none">
-        The Crati River Basin Digital Twin is an interactive map built to help farmers, irrigation consortia,
-        municipalities, and regional planners see how Calabria’s largest watershed responds to climate stress
-        and land-management choices.
+        Start by choosing a theme above the map, then click any municipality to inspect its local numbers and model
+        confidence. You can switch at any time between <strong class="text-stone-900 dark:text-stone-100">Stakeholder Impact</strong>
+        (risk tiers and practical field guidance) and <strong class="text-stone-900 dark:text-stone-100">Scientific Metrics</strong>
+        (underlying fluxes and 5-model ranges).
       </p>
       <ul class="list-disc pl-5 space-y-2 max-w-none">
         <li>
-          <strong class="text-stone-900 dark:text-stone-100">Future Water Availability:</strong> Compare five climate scenarios —
-          from moderate warming to extreme multi-year drought and seasonal rainfall shifts — across 278 sub-catchments.
-          Switch on the <strong class="text-stone-900 dark:text-stone-100">Plant CO₂ Water-Saving Effect</strong> to see how
-          vegetation partially buffers drying, or switch between <strong class="text-stone-900 dark:text-stone-100">Stakeholder Impact</strong>
-          and <strong class="text-stone-900 dark:text-stone-100">Scientific Metrics</strong>.
+          <strong class="text-stone-900 dark:text-stone-100">Future Water Availability:</strong> Compare five climate
+          scenarios — from moderate warming to extreme multi-year drought and seasonal rainfall shifts — across all 278
+          sub-catchments. Turn on the <strong class="text-stone-900 dark:text-stone-100">Plant CO₂ Water-Saving Effect</strong>
+          to isolate how stomatal closure softens drying under severe warming.
         </li>
         <li>
-          <strong class="text-stone-900 dark:text-stone-100">Agricultural Pollution Risk:</strong> Inspect whether each
-          sub-catchment is naturally more sensitive to <strong class="text-stone-900 dark:text-stone-100">groundwater leaching</strong>
+          <strong class="text-stone-900 dark:text-stone-100">Agricultural Pollution Risk:</strong> See whether each
+          sub-catchment is naturally more prone to <strong class="text-stone-900 dark:text-stone-100">groundwater leaching</strong>
           (mobile compounds such as nitrates and soluble herbicides) or <strong class="text-stone-900 dark:text-stone-100">surface wash-off</strong>
-          (soil-bound compounds such as copper and sediment), together with tailored Best Management Practices and a 5-model confidence score.
-          The default map shows <strong class="text-stone-900 dark:text-stone-100">rainfed intrinsic transport potential</strong> (where wetter uplands dominate);
-          toggling <strong class="text-stone-900 dark:text-stone-100">Sibari Plain Pressurized Irrigation</strong> shows how summer sprinkler/drip irrigation
-          avoids surface tailwater wash-off yet locally amplifies coastal Sibari groundwater leaching by up to +590% (p90 +153%),
-          flipping 3 plain sub-catchments into <em>Groundwater Protection</em>.
+          (soil-bound compounds such as copper and sediment). The default view shows
+          <strong class="text-stone-900 dark:text-stone-100">rainfed intrinsic transport potential</strong> (where wetter
+          uplands dominate); turning on <strong class="text-stone-900 dark:text-stone-100">Sibari Plain Pressurized Irrigation</strong>
+          shows how summer sprinkler and drip irrigation avoids surface tailwater wash-off yet locally amplifies coastal
+          groundwater leaching by up to +590% (p90 +153%), flipping 3 plain sub-catchments into <em>Groundwater Protection</em>.
         </li>
       </ul>
       <p class="text-sm italic text-stone-500 dark:text-stone-400 max-w-none">
-        Scope note: This platform is designed for seasonal water-balance planning, drought preparedness, and land-use
-        vulnerability screening. It is not an hourly flash-flood early-warning system, and the pollution maps show
-        intrinsic natural transport risk rather than live measured chemical concentrations.
+        Scope note: This tool is built for seasonal water-balance planning, drought preparedness, and land-use
+        vulnerability screening. It is not an hourly flash-flood warning system, and the agrochemical layers represent
+        intrinsic natural transport potential rather than live measured concentrations.
       </p>
     </section>
   </Container>
@@ -230,5 +271,18 @@ const description =
   <script>
     import { mountCratiTwin } from "../components/islands/crati-twin/CratiTwinExplorer"
     mountCratiTwin()
+
+    const tabLabels: Record<string, string> = {
+      climate: "Future Water Availability",
+      vulnerability: "Agricultural Pollution Risk",
+    }
+    window.addEventListener("crati-twin:tab-change", (ev) => {
+      const tab = (ev as CustomEvent<{ tab: string }>).detail?.tab ?? "climate"
+      document.querySelectorAll<HTMLElement>("[data-briefings-tab]").forEach((el) => {
+        el.classList.toggle("hidden", el.dataset.briefingsTab !== tab)
+      })
+      const badge = document.querySelector<HTMLElement>("[data-briefings-badge]")
+      if (badge && tabLabels[tab]) badge.textContent = tabLabels[tab]
+    })
   </script>
 </PageLayout>
