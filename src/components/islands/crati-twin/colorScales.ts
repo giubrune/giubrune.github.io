@@ -298,7 +298,7 @@ const ACTION_ZONES_IT: Record<PathwayClass, StakeholderActionZone> = {
     shortLabel: 'Tutela Falda (Nitrati)',
     color: '#2b6a8c',
     summary:
-      'Elevata percolazione profonda e deflusso sub-superficiale trasportano rapidamente i composti mobili verso le falde e i corsi d’acqua.',
+      'Elevata percolazione profonda e deflusso subsuperficiale trasportano rapidamente i composti mobili verso le falde e i corsi d’acqua.',
     bmps: [
       'Frazionare le concimazioni azotate e privilegiare formulazioni a lento rilascio sincronizzate con l’assorbimento colturale.',
       'Evitare trattamenti autunnali con diserbanti mobili prima delle piogge intense su suoli permeabili o in pendenza.',

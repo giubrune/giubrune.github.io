@@ -285,10 +285,10 @@ const STRINGS: Record<TwinLocale, ExplorerStrings> = {
     managementLabel: 'Gestione:',
     co2Button: 'Effetto Risparmio Idrico della CO₂',
     co2Desc:
-      'Mostra quanto la chiusura stomatica delle piante con CO₂ più alta riesca ad attenuare le perdite idriche dello scenario severo (in punti percentuali).',
-    irrButton: 'Includi Irrigazione Piana di Sibari (Aspersione / Goccia)',
+      'Mostra quanto l’alterato comportamento traspirativo delle piante (chiusura stomatica) con CO₂ più alta attenui le perdite idriche dello scenario severo (in punti percentuali).',
+    irrButton: 'Includi Irrigazione Piana di Sibari (Pioggia / Goccia)',
     irrDesc:
-      'Irrigazione in pressione (~326 mm/anno, mag–set, eff = 0,85, nessun deflusso di coda) sui 166 km² agricoli pianeggianti della Piana di Sibari (102 sottobacini).',
+      'Irrigazione in pressione (~326 mm/anno, mag–set, efficienza 85%, nessun ruscellamento superficiale) sui 166 km² agricoli pianeggianti della Piana di Sibari (102 sottobacini).',
     vulnDesc:
       'Mostra la vulnerabilità naturale intrinseca di ogni sottobacino a parità di carico unitario di riferimento (non concentrazioni chimiche misurate in campo).',
     leachingShiftLabel: 'Variazione Lisciviazione vs. Non Irriguo',
@@ -336,17 +336,17 @@ const STRINGS: Record<TwinLocale, ExplorerStrings> = {
       agreement: 'Accordo tra i Modelli',
     },
     primaryGaugeNote:
-      'Stazione principale di chiusura del bacino (accuratezza 2020–2026: KGE 0,76, volume di lungo periodo entro l’8%).',
+      'Stazione principale alla sezione di chiusura del bacino (accuratezza 2020–2026: KGE 0,76, volume di lungo periodo entro l’8%).',
     diagGaugeNote:
       'Stazione idrometrica interna usata per verificare i tempi di piena e di esaurimento (prelievi locali influenzano i volumi totali).',
     drainingArea: 'Superficie sottesa',
     drawerEmptyTitle: 'Seleziona un sottobacino',
     drawerEmptyP1: (n) =>
-      `Clicca su uno dei <strong>${n} sottobacini</strong> sulla mappa per leggere lo stress idrico locale, i percorsi di trasporto degli agrofarmaci e le pratiche consigliate.`,
+      `Clicca su uno dei <strong>${n} sottobacini</strong> sulla mappa per leggere lo stress idrico locale, i percorsi di trasporto degli inquinanti agricoli e le pratiche consigliate.`,
     drawerEmptyP2:
       'Puoi anche cliccare sulle <strong>4 stazioni idrometriche</strong> per vedere il confronto con le portate misurate.',
     drawerEmptyNote: (size) =>
-      `Ogni mappa riassume <strong>${size} configurazioni calibrate indipendenti</strong>: così vedi sia la mediana sia quanto i modelli concordano.`,
+      `Ogni mappa riassume <strong>${size} parametrizzazioni calibrate indipendenti</strong>: così vedi sia la mediana sia quanto i modelli concordano.`,
     zoneLabel: 'Area di bacino',
     zoneValue: (id) => `Zona #${id}`,
     areaLabel: 'Superficie',
@@ -367,7 +367,7 @@ const STRINGS: Record<TwinLocale, ExplorerStrings> = {
     unitLoadNote: (pct) =>
       `Potenziale di trasporto relativo con carico unitario di riferimento da 1 kg/ha/anno (superficie terrestre non urbana: ${pct}% del sottobacino).`,
     confidenceNote: (lbl) =>
-      `<strong>${lbl}</strong> tra le 5 configurazioni calibrate del modello.`,
+      `<strong>${lbl}</strong> tra le 5 parametrizzazioni calibrate del modello.`,
     confidence: (agree) => {
       if (agree >= 5) return 'Alta affidabilità (5/5 modelli concordi)';
       if (agree === 4) return 'Buona affidabilità (4/5 modelli concordi)';
@@ -388,7 +388,7 @@ const STRINGS: Record<TwinLocale, ExplorerStrings> = {
     legendDominantPathway: 'Percorso di Rischio Dominante',
     legendLeaching: 'Rischio Lisciviazione in Falda — Composti Mobili (g/ha/anno per 1 kg/ha/anno applicato)',
     legendWashoff: 'Rischio Ruscellamento Superficiale — Composti Adsorbiti (g/ha/anno per 1 kg/ha/anno applicato)',
-    legendAgreement: 'Accordo tra le 5 configurazioni calibrate indipendenti',
+    legendAgreement: 'Accordo tra le 5 parametrizzazioni calibrate indipendenti',
     legendAgreementTiers: [
       [5, 'Alta affidabilità (5/5)'],
       [4, 'Buona affidabilità (4/5)'],
